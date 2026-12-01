@@ -5,7 +5,9 @@ import a26web2tp2partie1rgcgrcmgakm.backend.echanges.entity.Proposition;
 import a26web2tp2partie1rgcgrcmgakm.backend.echanges.entity.StatutProposition;
 import a26web2tp2partie1rgcgrcmgakm.backend.echanges.repository.PropositionRepository;
 import a26web2tp2partie1rgcgrcmgakm.backend.utilisateurs.entity.Article;
+import a26web2tp2partie1rgcgrcmgakm.backend.utilisateurs.entity.Wish;
 import a26web2tp2partie1rgcgrcmgakm.backend.utilisateurs.repository.ArticleRepository;
+import a26web2tp2partie1rgcgrcmgakm.backend.utilisateurs.repository.WishRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -33,11 +35,13 @@ public class DonneesDepart {
     private final PropositionRepository propositionRepository;
     private final ArticleRepository articleRepository;
     private final UsersRepository usersRepository;
+    private final WishRepository wishRepository;
 
-    public DonneesDepart(PropositionRepository propositionRepository, ArticleRepository articleRepository, UsersRepository usersRepository) {
+    public DonneesDepart(PropositionRepository propositionRepository, ArticleRepository articleRepository,WishRepository wishRepository, UsersRepository usersRepository) {
         this.propositionRepository = propositionRepository;
         this.articleRepository = articleRepository;
         this.usersRepository = usersRepository;
+        this.wishRepository = wishRepository;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -97,7 +101,7 @@ public class DonneesDepart {
         return article;
     }
 
-     private Wish creerWish(String titre, String src,String proprietaire) {
+     private Wish creerWish(String titre, String src, String proprietaire) {
 
         Wish wish = wishRepository.save(new Wish(UUID.randomUUID().toString(),titre,src,proprietaire));
         logger.info("wish creéé" + wish );

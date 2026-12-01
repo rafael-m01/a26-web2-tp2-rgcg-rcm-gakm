@@ -19,15 +19,15 @@ function App() {
     const [updateUsers,setUpdateUsers] = useState("");
     let user = useRef(null)
 
-    useEffect(() =>{
-        const listeUtilisateurs = chargerUtilisateurs()
-        if (listeUtilisateurs.length === 0){
-            sauvegarderUtilisateurs(userInitiaux)
-            setUsers(userInitiaux)
-        }else {
-            setUsers(listeUtilisateurs)
-        }
-    },[updateUsers])
+    // useEffect(() =>{
+    //     const listeUtilisateurs = chargerUtilisateurs()
+    //     if (listeUtilisateurs.length === 0){
+    //         sauvegarderUtilisateurs(userInitiaux)
+    //         setUsers(userInitiaux)
+    //     }else {
+    //         setUsers(listeUtilisateurs)
+    //     }
+    // },[updateUsers])
 
     const gestionPages = (connection) => {
 
