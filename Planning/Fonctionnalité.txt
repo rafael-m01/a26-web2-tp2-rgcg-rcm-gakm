@@ -1,0 +1,29 @@
+bleu turcoise + violet + bleu royal
+
+Fonctionnalité générale:
+   MODULE D ECHANGE (INTERFACE D'ECHANGE)
+   **interface principale**
+   - visuel on a l'utilisateur connecte,
+   - les propositions(fil d'actualite/cartes/itemsTest offerts),
+   - la liste d'itemsTest demande,
+   - la cote (la somme de tes balance/ peut etre negatif ou positif)
+   - les echanges qui me sont proposés/ demande d'echange
+
+   ** interface d'une proposition**
+   - les deux itemsTest (s)
+   - description de la proposition
+   - l'unite
+   - le nom de l'item
+   - le nom du recepteur (celui qui propose)
+   - les bouttons(accepter, refuser, contreProposition)
+   - la balance de l'echange
+
+   ** interface contreProposition **
+   - description (à remplir)
+   [Liste deroulante de nom]
+   - choisir les itemsTest à echanger (de mon cote ) avec 1
+   - choisir les itemsTest à recevoir
+Condition{
+- si item a echanger  <- [itemsTest de proposition initial] => item a recevoir = n'importe quel
+- sinon (tu n'a aucun item de depart) =>
+}
