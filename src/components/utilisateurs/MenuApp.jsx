@@ -166,8 +166,14 @@ function MenuApp() {
                                 sx={{ display: { xs: 'block', md: 'none' } }}
                             >
                                 {pages.map((page) => (
-                                    <MenuItem key={page} onClick={handleCloseNavMenu}>
+                                    <MenuItem key={page} onClick={() => handlePageChange(page)}>
                                         <Typography sx={{ textAlign: 'center' }}>{page}</Typography>
+                                    </MenuItem>
+                                ))}
+                                {/* En vue étroite, les options de Wish List sont aussi dans ce menu */}
+                                {options.map((option) => (
+                                    <MenuItem key={option} onClick={() => handlePageChange(option)}>
+                                        <Typography sx={{ textAlign: 'center' }}>{option}</Typography>
                                     </MenuItem>
                                 ))}
                             </Menu>

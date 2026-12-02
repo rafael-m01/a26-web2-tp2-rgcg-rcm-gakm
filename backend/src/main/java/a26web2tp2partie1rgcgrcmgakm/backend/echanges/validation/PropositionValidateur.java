@@ -30,9 +30,10 @@ public class PropositionValidateur {
     private String verifierProprietaire(List<String> ids, String proprietaireAttendu){
         for (String id: ids) {
             Article article = articleRepository.findArticleByUuid(id);
-            if (article == null) return "L'article " + id + " n'existe pas.";
+            // Un article supprimé n'a plus de titre : on ne peut donc pas le nommer
+            if (article == null) return "Un des articles de cette proposition n'existe plus.";
             if (!Objects.equals(article.getProprietaire(), proprietaireAttendu))
-                return "L'article " + id + " n'appartient pas à la bonne personne.";
+                return "L'article « " + article.getTitre() + " » n'appartient plus à la bonne personne.";
         }
         return "";
     }
