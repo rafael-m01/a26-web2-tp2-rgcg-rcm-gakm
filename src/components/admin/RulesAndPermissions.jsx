@@ -1,6 +1,6 @@
 import UserList from "./UserList.jsx";
 import PermissionsPanel from "./PermissionsPanel.jsx";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import SecurityIcon from '@mui/icons-material/Security';
 
 
@@ -35,7 +35,7 @@ export default function RulesAndPermissions({users, setUsers}){
                         <UserList users={users} onSelectedUser={setSelectedUser}/>
                 </div>
                 <div className='permission-column'>
-                    <PermissionsPanel user={selectedUser} onModify={updatePermission}/>
+                    <PermissionsPanel user={selectedUser} onModify={updatePermission} users={users}/>
                 </div>
             </div>
 

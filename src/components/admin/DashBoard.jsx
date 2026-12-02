@@ -1,4 +1,4 @@
-import {calculerStatistiques} from "../../utils/admin/admin.js";
+import {calculerStatistiques} from "../../utils/admin/httpAdmin.js";
 import StatsCard from "./StatsCard.jsx";
 import LeaderboardIcon from '@mui/icons-material/Leaderboard';
 import Card from "@mui/material/Card";

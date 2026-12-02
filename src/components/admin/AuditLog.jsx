@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {actions, rechercherActivite} from "../../utils/admin/admin.js";
+import {actions, rechercherActivite} from "../../utils/admin/httpAdmin.js";
 import ActivityTable from "./ActivityTable.jsx";
 import Box from "@mui/material/Box";
 import {TYPES_ACTIVITE} from "../../utils/echanges/echanges.js";

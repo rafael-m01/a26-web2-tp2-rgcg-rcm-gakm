@@ -5,7 +5,7 @@ import {Button} from "@mui/material";
 import WestTwoToneIcon from '@mui/icons-material/WestTwoTone';
 import Alert from '@mui/material/Alert';
 import CheckIcon from '@mui/icons-material/Check';
-import {emailValide, validationAvantCreation} from "../../utils/admin/admin.js";
+import {emailValide, validationAvantCreation} from "../../utils/admin/httpAdmin.js";
 
 
 
@@ -21,7 +21,7 @@ import {emailValide, validationAvantCreation} from "../../utils/admin/admin.js";
  * @param {string} erreur
  * @returns {JSX.Element} Le formulaire de création d'un utilisateur
  */
-export default function UserFromulaire({onCreer, onAnnuler, setErreur, erreur}) {
+export default function UserFromulaire({onCreer, onAnnuler, setErreur, erreur, users}) {
 
     const [formData, setFormData] = useState({
         noms:"",
@@ -63,7 +63,7 @@ export default function UserFromulaire({onCreer, onAnnuler, setErreur, erreur}) 
             return;
         }
 
-        const existeDeja = validationAvantCreation(formData.email);
+        const existeDeja = validationAvantCreation(formData.email, users);
 
         if (existeDeja) {
             setErreur(existeDeja);

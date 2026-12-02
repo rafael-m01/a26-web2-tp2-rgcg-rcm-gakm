@@ -70,8 +70,8 @@ export default function ActivityTable({activites, getNom, isFetching, error}){
                                     </StyledTableCell>
                                 </StyledTableRow>
                             ) : activites.length > 0 ? (
-                            activites?.map((activity) => (
-                                <StyledTableRow key={activity.id}>
+                            activites.map((activity) => (
+                                <StyledTableRow key={activity.uuid}>
                                     <StyledTableCell component="th" scope="row" align="left" sx={{ paddingLeft: "30px" }}>
                                         {activity.type || "Type inconnu"}
                                     </StyledTableCell>
