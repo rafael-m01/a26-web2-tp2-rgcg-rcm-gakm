@@ -1,17 +1,17 @@
 import EchangeAppBar from "./EchangeAppBar.jsx";
-import {useEffect, useState} from "react";
+import {useContext, useEffect, useState} from "react";
 import {CircularProgress, Snackbar, Tab, Tabs} from "@mui/material";
 import CarteProposition from "./CarteProposition.jsx";
 import FormulaireProposition from "./FormulaireProposition.jsx";
 import {
     correspondRecherche,
-    detailsActivite, getUtilisateurCourant, uuidServeurDe,
+    detailsActivite,
 } from "../../utils/echanges/donneesEchanges.js";
 import {
     correspondStatut,
     TYPES_ACTIVITE
 } from "../../utils/echanges/echanges.js";
-import {enregistrerActivite, verifierDroit} from "../../utils/admin/admin.js";
+import {enregistrerActivite} from "../../utils/admin/admin.js";
 import {CONTEXTE, FILTRE_TOUS, STATUT} from "../../utils/echanges/constantes.js";
 import Alert from "@mui/material/Alert";
 import {MESSAGES_ALERTE, MESSAGES_CONFIRMATION} from "../../utils/echanges/messagesAlerte.js";
@@ -19,12 +19,12 @@ import ConfirmationDialog from "./ConfirmationDialog.jsx";
 import Typography from "@mui/material/Typography";
 import FiltresStatut from "./FiltresStatut.jsx";
 import {
-    changerStatutProposition, chargerUtilisateursServeurTemporaire,
+    changerStatutProposition,
     creerProposition, envoyerContreProposition, envoyerModification,
     listerArticles,
-    listerPropositions, obtenirCote
+    listerPropositions, listerUtilisateurs, obtenirCote
 } from "../../utils/echanges/apiEchanges.js";
-import {getUserConnected} from "../../utils/connection.js";
+import {UserRefConnectionContext} from "../../contexts/UserRefConnectionContext.jsx";
 
 /**
  * Composant d'affichage principal des échanges
@@ -54,11 +54,9 @@ export default function EchangeAffichage(){
     const [confirmation, setConfirmation] = useState(null);
     const [cote, setCote] = useState(0);
 
-    // id local (localStorage) : sert aux DROITS
-    const idConnecte = getUtilisateurCourant()?.id;
-
-    // TEMPORAIRE : uuid serveur de l'utilisateur connecté, retrouvé par son email
-    const uuidServeur = uuidServeurDe(idConnecte);
+    // Utilisateur connecté (UsersDTO du serveur), fourni par App via le contexte
+    const connecte = useContext(UserRefConnectionContext)?.current ?? null;
+    const uuidServeur = connecte?.uuid;
 
     //liste des propositions recu par l'utilisateur courant (utilisateur courant = recepteur)
     const propositionsRecues = propositions.filter((proposition) =>
@@ -72,7 +70,6 @@ export default function EchangeAffichage(){
         && correspondRecherche(proposition, recherche, CONTEXTE.ENVOYE)
         && correspondStatut(proposition, filtreStatut));
 
-    const connecte = getUserConnected();
     const peutProposer = connecte?.proposer === true;
     const peutContreProposer = connecte?.contreProposer === true;
     const peutAccepter = connecte?.accepte === true;
@@ -130,7 +127,7 @@ export default function EchangeAffichage(){
             await listerArticles();
             setCote(await obtenirCote(uuidServeur));
             const details = detailsActivite(proposition, uuidServeur);
-            enregistrerActivite(idConnecte, TYPES_ACTIVITE[nouveauStatut], details);
+            enregistrerActivite(uuidServeur, TYPES_ACTIVITE[nouveauStatut], details);
             afficherAlerte(nouveauStatut, details.titre);
         } catch (e) {
             setAlerte({ gravite: "error", message: e.message });
@@ -190,7 +187,6 @@ export default function EchangeAffichage(){
                 const creee = await creerProposition({
                     ...newProposition,
                     proposeurId: uuidServeur,
-                    recepteurId: uuidServeurDe(newProposition.recepteurId),
                 });
                 setPropositions((anciennes) => [creee, ...anciennes]);
             } else if (mode === "modification") {
@@ -201,7 +197,7 @@ export default function EchangeAffichage(){
                 setPropositions(await listerPropositions(uuidServeur));
             }
             const details = detailsActivite({ ...newProposition, proposeurId: uuidServeur }, uuidServeur);
-            enregistrerActivite(idConnecte, TYPES_ACTIVITE[mode], details);
+            enregistrerActivite(uuidServeur, TYPES_ACTIVITE[mode], details);
             fermerFormulaire();
             setOngletActif(CONTEXTE.ENVOYE);
             afficherAlerte(mode, details.titre);
@@ -213,12 +209,10 @@ export default function EchangeAffichage(){
     useEffect(() => {
         async function charger() {
             try {
-                // TEMPORAIRE : pont ids locaux ↔ uuids serveur
-                await chargerUtilisateursServeurTemporaire();
+                await listerUtilisateurs();
                 await listerArticles();
-                const uuid = uuidServeurDe(idConnecte);
-                setPropositions(await listerPropositions(uuid));
-                setCote(await obtenirCote(uuid));
+                setPropositions(await listerPropositions(uuidServeur));
+                setCote(await obtenirCote(uuidServeur));
             } catch (e) {
                 setErreur(e.message);
             } finally {
@@ -226,7 +220,7 @@ export default function EchangeAffichage(){
             }
         }
         charger();
-    }, [idConnecte]);
+    }, [uuidServeur]);
 
     return(
         <>
@@ -303,6 +297,7 @@ export default function EchangeAffichage(){
                         propositions={propositions}
                         mode={mode}
                         source={source}
+                        utilisateurConnecte={connecte}
                     />
                 )}
             <ConfirmationDialog

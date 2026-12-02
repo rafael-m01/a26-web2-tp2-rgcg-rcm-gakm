@@ -14,8 +14,7 @@ import Avatar from "@mui/material/Avatar";
 import {
     calculerBalance,
     getDestinatairesCourant,
-    getUtilisateur,
-    getUtilisateurCourant
+    getUtilisateur
 } from "../../utils/echanges/donneesEchanges.js";
 import {basculerSelection, couleurCote, formaterBalance, valeursDeDepart} from "../../utils/echanges/echanges.js";
 import {FormHelperText, TextField} from "@mui/material";
@@ -45,9 +44,10 @@ const BOUTONS = {
  * @param {object[]} props.propositions liste de toutes les propositions
  * @param {'creation'|'contre'|'modification'} [props.mode] mode du formulaire
  * @param {object|null} [props.source] proposition de départ, null en création
+ * @param {object|null} props.utilisateurConnecte utilisateur connecté (UsersDTO du serveur)
  * @returns {React.JSX.Element}
  */
-export default function FormulaireProposition({onRetour, onEnvoyer, propositions, mode = 'creation', source = null}) {
+export default function FormulaireProposition({onRetour, onEnvoyer, propositions, mode = 'creation', source = null, utilisateurConnecte}) {
 
     const depart = valeursDeDepart(mode, source);
     const [itemsOffertsSelectionnes, setItemsOffertsSelectionnes] = useState(depart.itemsOfferts);
@@ -61,7 +61,7 @@ export default function FormulaireProposition({onRetour, onEnvoyer, propositions
     const destinataire = getUtilisateur(destinataireId);
     const balance = calculerBalance(itemsOffertsSelectionnes, itemsDemandesSelectionnes);
     const destinataireVerrouille = mode !== 'creation';
-    const utilisateurCourantId = getUtilisateurCourant()?.id;
+    const utilisateurCourantId = utilisateurConnecte?.uuid;
 
     /** Ajoute ou retire un article de la liste des articles offerts. */
     const toggleItemOffert = (id) => setItemsOffertsSelectionnes((prev) => basculerSelection(prev, id));
@@ -147,7 +147,7 @@ export default function FormulaireProposition({onRetour, onEnvoyer, propositions
                 )}
 
                 <Menu anchorEl={anchorEl} open={ouvert} onClose={() => setAnchorEl(null)}>
-                    {getDestinatairesCourant().map((user) => (
+                    {getDestinatairesCourant(utilisateurCourantId).map((user) => (
                         <MenuItem key={user.id} onClick={() => choisirDestinataire(user.id)}>
                             <Avatar src={user.avatar} sx={{width: 24, height: 24, marginRight: 1}}/>
                             {user.prenom} {user.nom}

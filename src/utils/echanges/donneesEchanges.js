@@ -2,18 +2,16 @@ import {ecrire, lire} from "./stockage.js";
 import {chargerUtilisateurs, sauvegarderUtilisateurs} from "../admin/admin.js";
 import {getUserConnected, setUserConnected} from "../connection.js";
 import {contexteDe, getAutrePartieId, transfererArticles} from "./echanges.js";
-import {articleDuCache, articlesDuCacheDe, emailServeurParUuid, uuidServeurParEmail} from "./apiEchanges.js";
+import {articleDuCache, articlesDuCacheDe, utilisateurDuCache, utilisateursDuCache} from "./apiEchanges.js";
 const CLE_PROPOSITION = "propositions"
 
 /**
- * Retrouve un utilisateur à partir de son id local, ou de son uuid serveur
- * (TEMPORAIRE : le lien entre les deux se fait par l'email).
- * @param {string} id id local ou uuid serveur
+ * Retrouve un utilisateur du serveur à partir de son uuid.
+ * @param {string} id uuid serveur
  * @returns {object|null} l'utilisateur, ou null s'il est introuvable
  */
 export function getUtilisateur(id) {
-    const emailServeur = emailServeurParUuid(id);
-    return chargerUtilisateurs().find((user) => user.id === id || (emailServeur && user.email === emailServeur)) ?? null;
+    return utilisateurDuCache(id) ?? null;
 }
 
 /**
@@ -69,22 +67,13 @@ export const correspondRecherche = (proposition, texte, contexte) => {
 };
 
 /**
- * Retourne l'utilisateur connecté, relu dans la liste des utilisateurs
- * enregistrés, ou null s'il est introuvable.
- * @returns {object|null}
+ * Retourne les destinataires possibles : tous les utilisateurs
+ * sauf celui connecté et les administrateurs.
+ * @param {string} uuidConnecte uuid serveur de l'utilisateur connecté
+ * @returns {object[]}
  */
-export function getUtilisateurCourant() {
-    const connecte = getUserConnected();
-    return chargerUtilisateurs().find((user) => user.email === connecte?.email) ?? null;
-}
-
-/**
- * Retourne la liste des utilisateurs autre que celui connecté
- * @returns {*}
- */
-export function getDestinatairesCourant() {
-    const userId = getUtilisateurCourant()?.id;
-    return chargerUtilisateurs().filter((user) => user.id !== userId && !estAdmin(user.id));
+export function getDestinatairesCourant(uuidConnecte) {
+    return utilisateursDuCache().filter((user) => user.id !== uuidConnecte && !estAdmin(user.id));
 }
 
 /**
@@ -95,18 +84,11 @@ export function getDestinatairesCourant() {
 export function getItem(id) { return articleDuCache(id) ?? null; }
 
 /**
- * TEMPORAIRE : uuid serveur d'un utilisateur local, retrouvé par son email.
- * @param {string} idLocal id de l'utilisateur dans le localStorage
- * @returns {string} uuid serveur, ou l'id reçu s'il n'y a pas de correspondance
- */
-export const uuidServeurDe = (idLocal) => uuidServeurParEmail(getUtilisateur(idLocal)?.email) ?? idLocal;
-
-/**
  * Retourne les articles d'un utilisateur, lus dans le cache des articles du serveur.
- * @param {string} utilisateurId id local ou uuid serveur de l'utilisateur
+ * @param {string} utilisateurId uuid serveur de l'utilisateur
  * @returns {object[]}
  */
-export function getItemsDe(utilisateurId) { return articlesDuCacheDe(uuidServeurDe(utilisateurId)); }
+export function getItemsDe(utilisateurId) { return articlesDuCacheDe(utilisateurId); }
 
 /**
  * Retourne les propositions sauvegardées dans le navigateur,
