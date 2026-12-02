@@ -25,6 +25,7 @@ import {
     listerPropositions, listerUtilisateurs, obtenirCote
 } from "../../utils/echanges/apiEchanges.js";
 import {UserRefConnectionContext} from "../../contexts/UserRefConnectionContext.jsx";
+import {aLeDroit} from "../../utils/echanges/validationProposition.js";
 
 /**
  * Composant d'affichage principal des échanges
@@ -70,9 +71,9 @@ export default function EchangeAffichage(){
         && correspondRecherche(proposition, recherche, CONTEXTE.ENVOYE)
         && correspondStatut(proposition, filtreStatut));
 
-    const peutProposer = connecte?.proposer === true;
-    const peutContreProposer = connecte?.contreProposer === true;
-    const peutAccepter = connecte?.accepte === true;
+    const peutProposer = aLeDroit(connecte, "proposer");
+    const peutContreProposer = aLeDroit(connecte, "contreProposer");
+    const peutAccepter = aLeDroit(connecte, "accepte");
     const entreeConfirmation = confirmation ? MESSAGES_CONFIRMATION[confirmation.statut] : null;
     const nomConfirmation = confirmation ? detailsActivite(confirmation.proposition, uuidServeur).titre : "";
 

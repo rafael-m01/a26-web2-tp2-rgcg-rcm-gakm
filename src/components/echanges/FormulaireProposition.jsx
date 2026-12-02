@@ -83,9 +83,9 @@ export default function FormulaireProposition({onRetour, onEnvoyer, propositions
 
     /** Valide la proposition selon le mode et retourne les erreurs trouvées. */
     const valider = (nouvelleProposition) => {
-        if (mode === 'contre') return validerContreProposition(nouvelleProposition, source, propositions, utilisateurCourantId);
+        if (mode === 'contre') return validerContreProposition(nouvelleProposition, source, propositions, utilisateurConnecte);
         const autres = mode === 'modification' ? propositions.filter((p) => p.id !== source.id) : propositions;
-        return validerProposition(nouvelleProposition, autres, utilisateurCourantId);
+        return validerProposition(nouvelleProposition, autres, utilisateurConnecte);
     }
 
     /** Construit la proposition, la valide, puis l'envoie ou affiche les erreurs. */
