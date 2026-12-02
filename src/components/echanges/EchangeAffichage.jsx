@@ -7,11 +7,7 @@ import {
     correspondRecherche,
     detailsActivite,
 } from "../../utils/echanges/donneesEchanges.js";
-import {
-    correspondStatut,
-    TYPES_ACTIVITE
-} from "../../utils/echanges/echanges.js";
-import {enregistrerActivite} from "../../utils/admin/admin.js";
+import {correspondStatut} from "../../utils/echanges/echanges.js";
 import {CONTEXTE, FILTRE_TOUS, STATUT} from "../../utils/echanges/constantes.js";
 import Alert from "@mui/material/Alert";
 import {MESSAGES_ALERTE, MESSAGES_CONFIRMATION} from "../../utils/echanges/messagesAlerte.js";
@@ -127,8 +123,8 @@ export default function EchangeAffichage(){
             // Le serveur a pu changer le propriétaire des articles (acceptation) : on recharge le cache
             await listerArticles();
             setCote(await obtenirCote(uuidServeur));
+            // L'activité est journalisée par le serveur (PropositionService)
             const details = detailsActivite(proposition, uuidServeur);
-            enregistrerActivite(uuidServeur, TYPES_ACTIVITE[nouveauStatut], details);
             afficherAlerte(nouveauStatut, details.titre);
         } catch (e) {
             setAlerte({ gravite: "error", message: e.message });
@@ -197,8 +193,8 @@ export default function EchangeAffichage(){
                 await envoyerContreProposition(source.id, newProposition, uuidServeur);
                 setPropositions(await listerPropositions(uuidServeur));
             }
+            // L'activité est journalisée par le serveur (PropositionService)
             const details = detailsActivite({ ...newProposition, proposeurId: uuidServeur }, uuidServeur);
-            enregistrerActivite(uuidServeur, TYPES_ACTIVITE[mode], details);
             fermerFormulaire();
             setOngletActif(CONTEXTE.ENVOYE);
             afficherAlerte(mode, details.titre);

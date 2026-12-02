@@ -139,7 +139,9 @@ public class PropositionService {
         if (dto.getUuidsOfferts() != null) proposition.setOfferts(new ArrayList<>(dto.getUuidsOfferts()));
         if (dto.getUuidsDemandes() != null) proposition.setDemandes(new ArrayList<>(dto.getUuidsDemandes()));
         exigerValide(propositionValidateur.validerArticles(proposition));
-        return versDTOAvecBalance(propositionRepository.save(proposition));
+        PropositionDTO resultat = versDTOAvecBalance(propositionRepository.save(proposition));
+        journaliser(dto.getUuidUtilisateur(), "Modification", "Modification de la proposition " + uuid);
+        return resultat;
     }
 
     @Transactional
