@@ -1,9 +1,5 @@
-import {ecrire, lire} from "./stockage.js";
-import {chargerUtilisateurs, sauvegarderUtilisateurs} from "../admin/admin.js";
-import {getUserConnected, setUserConnected} from "../connection.js";
-import {contexteDe, getAutrePartieId, transfererArticles} from "./echanges.js";
+import {contexteDe, getAutrePartieId} from "./echanges.js";
 import {articleDuCache, articlesDuCacheDe, utilisateurDuCache, utilisateursDuCache} from "./apiEchanges.js";
-const CLE_PROPOSITION = "propositions"
 
 /**
  * Retrouve un utilisateur du serveur à partir de son uuid.
@@ -91,23 +87,6 @@ export function getItem(id) { return articleDuCache(id) ?? null; }
 export function getItemsDe(utilisateurId) { return articlesDuCacheDe(utilisateurId); }
 
 /**
- * Retourne les propositions sauvegardées dans le navigateur,
- * ou une liste vide s’il n’y en a pas encore.
- * @returns {object[]}
- */
-export function getAllPropositions() {
-    return lire(CLE_PROPOSITION) ?? [];
-}
-
-/**
- * Enregistre la liste des propositions dans le navigateur.
- * @param {object[]} liste liste des propositions à sauvegarder
- */
-export function sauvegarderPropositions(liste) {
-    ecrire(CLE_PROPOSITION, liste);
-}
-
-/**
  * retourne seulement si l’utilisateur existe et est admin
  * @param {string} id
  * @returns {boolean}
@@ -125,28 +104,4 @@ export function estAdmin(id) {
 export function getNomComplet(userId) {
     const user = getUtilisateur(userId);
     return (user?.prenom ?? "") + " " + (user?.nom ?? "");
-}
-
-/**
- * Adapte la forme de donnee de l objet article recu pour correspondre a celui utilise
- * Traduit un article du module des utilisateurs (titre, image, unites)
- * vers le format du module d’échanges (nom, src, point)
- * @param {object} article
- * @returns {object}
- */
-export function adapterArticle(article) {
-    return {...article, nom: article.titre, src: article.image, point: Number(article.unites)}
-}
-
-/**
- * Transfère les articles de la proposition entre le proposeur et
- * le récepteur, sauvegarde la liste des utilisateurs,
- * puis met à jour la copie de l’utilisateur connecté utilisée par l’inventaire.
- * @param {object} proposition proposition acceptée
- */
-export function appliquerTransfert(proposition) {
-    const nouveauxUtilisateurs = transfererArticles(chargerUtilisateurs(), proposition);
-    sauvegarderUtilisateurs(nouveauxUtilisateurs);
-    const utilisateurConnecte = nouveauxUtilisateurs.find((u) => u.id === getUserConnected()?.id);
-    if (utilisateurConnecte) setUserConnected(utilisateurConnecte);
 }

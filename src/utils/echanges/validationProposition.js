@@ -9,7 +9,6 @@ const MSG_PAS_DROIT_PROPOSITION = "Vous n'avez pas les autorisations nécessaire
 const MSG_DESTINATAIRE_ADMIN = "Les administrateurs ne participent pas aux échanges. Veuillez choisir un autre destinataire.";
 const MSG_DESCRIPTION_OBLIGATOIRE = "Une description est obligatoire pour une contre-proposition.";
 const MSG_AUCUN_ARTICLE_COMMUN = "Vous devez garder au moins un article de la proposition d'origine.";
-const MSG_ARTICLES_INDISPONIBLES = "Un des articles de cette proposition n'est plus disponible. L'échange ne peut pas être accepté."
 
 /**
  * Retourne le message d'erreur si le recepteur n a pas ete choisi,
@@ -119,34 +118,6 @@ const verifierArticleCommun = (proposition, originale) => {
     const articlesOriginale = [...originale.itemsOfferts, ...originale.itemsDemandes];
     const articlesContre = [...proposition.itemsOfferts, ...proposition.itemsDemandes];
     return articlesContre.some((ct) => articlesOriginale.includes(ct)) ? null : MSG_AUCUN_ARTICLE_COMMUN;
-}
-
-/**
- * Indique si l'utilisateur possède encore tous les articles demandés.
- * Un utilisateur introuvable ne possède rien.
- * @param {object|undefined} utilisateur utilisateur dont on vérifie l'inventaire
- * @param {string[]} ids identifiants des articles à vérifier
- * @returns {boolean} true si chaque article est dans son inventaire
- */
-const possedeTous = (utilisateur, ids) =>{
-    const idsPossedes = (utilisateur?.items ?? []).map((article) => article.id);
-    return ids.every((id) => idsPossedes.includes(id));
-}
-
-/**
- * Retourne le message d'erreur si un article de la proposition a changé
- * de propriétaire depuis son envoi, ou null sinon.
- * Les articles offerts doivent être chez le proposeur, et les articles
- * demandés chez le récepteur.
- * @param {object} proposition proposition à accepter
- * @param {object[]} utilisateurs liste actuelle de tous les utilisateurs
- * @returns {string|null}
- */
-export const verifierArticlesDisponibles = (proposition, utilisateurs) =>{
-    const proposeur = utilisateurs.find((u) => u.id === proposition.proposeurId);
-    const recepteur = utilisateurs.find((u) => u.id === proposition.recepteurId);
-    const disponibles = possedeTous(proposeur, proposition.itemsOfferts) && possedeTous(recepteur, proposition.itemsDemandes);
-    return disponibles ? null : MSG_ARTICLES_INDISPONIBLES;
 }
 
 /**

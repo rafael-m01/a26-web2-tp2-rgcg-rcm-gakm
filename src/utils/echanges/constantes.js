@@ -1,5 +1,5 @@
 /**
- * Statuts possibles d'une proposition, tels qu'enregistrés dans le localStorage.
+ * Statuts possibles d'une proposition, tels que renvoyés par le serveur (StatutProposition).
  * Utilisés partout où un statut est comparé ou assigné.
  * @readonly
  * @enum {string}
