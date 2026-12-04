@@ -1,0 +1,33 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dépendances et build du frontend (Vite)
+node_modules/
+dist/
+dist-ssr/
+*.local
+.idea/
+
+# Editor directories and files
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Spring Boot / Maven
+backend/target/
+# H2 Database
+*.mv.db
+*.trace.db

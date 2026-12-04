@@ -3,7 +3,7 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import VerifiedIcon from '@mui/icons-material/Verified';
 import PersonIcon from '@mui/icons-material/Person';
-import {obtenirUtilisateur} from "../../utils/admin/admin.js";
+import {obtenirUtilisateur} from "../../utils/admin/httpAdmin.js";
 import {Button, CardContent} from "@mui/material";
 import {useContext, useState} from "react";
 import Alert from "@mui/material/Alert";
@@ -24,23 +24,20 @@ import {UserRefConnectionContext} from "../../contexts/UserRefConnectionContext.
  * @param {Function} onModify  Fonction qui met à jour les informations de l'utilisateur
  * @returns {JSX.Element} Le panneau de gestion des permissions
  */
-export default function PermissionsPanel({user, onModify}){
+export default function PermissionsPanel({user, onModify, users}){
 
     console.log("MON COMPOSANT PERMISSIONS PANEL EST EXECUTE");
 
     const [succes, setSucces] = useState(false)
     const [error, setError] = useState("")
     const userRef = useContext(UserRefConnectionContext);
-    const uuidUserConnected = userRef?.current?.id;
+    const uuidUserConnected = userRef?.current?.uuid
 
 
     const handleChangeRights = (nom, valeur) =>{
         const userModifie = {
             ...user,
-            droits: {
-                ...user.droits,
-                [nom]: valeur
-            }
+            [nom]: valeur
         }
 
         onModify(userModifie)
@@ -66,7 +63,7 @@ export default function PermissionsPanel({user, onModify}){
     }
 
     const handleAnnuler = () =>{
-        const utilisateurAncien = obtenirUtilisateur(user.id)
+        const utilisateurAncien = obtenirUtilisateur(users, user.uuid)
         if (utilisateurAncien) onModify(utilisateurAncien)
     }
 
@@ -122,7 +119,7 @@ export default function PermissionsPanel({user, onModify}){
                                             <input
                                                 type="checkbox"
                                                 style={{margin:15, transform: 'scale(1.5)', cursor: 'pointer'}}
-                                                checked={user.droits?.proposer ?? false}
+                                                checked={user.proposer}
                                                 onChange={(e)=>
                                                     handleChangeRights("proposer", e.target.checked)}
                                             />
@@ -134,7 +131,7 @@ export default function PermissionsPanel({user, onModify}){
                                             <input
                                                 type="checkbox"
                                                 style={{margin:15, transform: 'scale(1.5)', cursor: 'pointer'}}
-                                                checked={user.droits?.contreProposer ?? false}
+                                                checked={user.contreProposer}
                                                 onChange={(e)=>
                                                     handleChangeRights("contreProposer",e.target.checked)}
                                             />
@@ -146,7 +143,7 @@ export default function PermissionsPanel({user, onModify}){
                                             <input
                                                 type="checkbox"
                                                 style={{margin:15, transform: 'scale(1.5)', cursor: 'pointer'}}
-                                                checked={user.droits?.accepte ?? false}
+                                                checked={user.accepte}
                                                 onChange={(e)=>
                                                     handleChangeRights("accepte", e.target.checked)}
                                             />

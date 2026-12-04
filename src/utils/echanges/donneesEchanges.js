@@ -1,19 +1,13 @@
-import {ecrire, lire} from "./stockage.js";
-import {chargerUtilisateurs, sauvegarderUtilisateurs} from "../admin/admin.js";
-import {getUserConnected, setUserConnected} from "../connection.js";
-import {contexteDe, getAutrePartieId, transfererArticles} from "./echanges.js";
-import {articleDuCache, articlesDuCacheDe, emailServeurParUuid, uuidServeurParEmail} from "./apiEchanges.js";
-const CLE_PROPOSITION = "propositions"
+import {contexteDe, getAutrePartieId} from "./echanges.js";
+import {articleDuCache, articlesDuCacheDe, utilisateurDuCache, utilisateursDuCache} from "./apiEchanges.js";
 
 /**
- * Retrouve un utilisateur à partir de son id local, ou de son uuid serveur
- * (TEMPORAIRE : le lien entre les deux se fait par l'email).
- * @param {string} id id local ou uuid serveur
+ * Retrouve un utilisateur du serveur à partir de son uuid.
+ * @param {string} id uuid serveur
  * @returns {object|null} l'utilisateur, ou null s'il est introuvable
  */
 export function getUtilisateur(id) {
-    const emailServeur = emailServeurParUuid(id);
-    return chargerUtilisateurs().find((user) => user.id === id || (emailServeur && user.email === emailServeur)) ?? null;
+    return utilisateurDuCache(id) ?? null;
 }
 
 /**
@@ -69,22 +63,13 @@ export const correspondRecherche = (proposition, texte, contexte) => {
 };
 
 /**
- * Retourne l'utilisateur connecté, relu dans la liste des utilisateurs
- * enregistrés, ou null s'il est introuvable.
- * @returns {object|null}
+ * Retourne les destinataires possibles : tous les utilisateurs
+ * sauf celui connecté et les administrateurs.
+ * @param {string} uuidConnecte uuid serveur de l'utilisateur connecté
+ * @returns {object[]}
  */
-export function getUtilisateurCourant() {
-    const connecte = getUserConnected();
-    return chargerUtilisateurs().find((user) => user.email === connecte?.email) ?? null;
-}
-
-/**
- * Retourne la liste des utilisateurs autre que celui connecté
- * @returns {*}
- */
-export function getDestinatairesCourant() {
-    const userId = getUtilisateurCourant()?.id;
-    return chargerUtilisateurs().filter((user) => user.id !== userId && !estAdmin(user.id));
+export function getDestinatairesCourant(uuidConnecte) {
+    return utilisateursDuCache().filter((user) => user.id !== uuidConnecte && !estAdmin(user.id));
 }
 
 /**
@@ -95,35 +80,11 @@ export function getDestinatairesCourant() {
 export function getItem(id) { return articleDuCache(id) ?? null; }
 
 /**
- * TEMPORAIRE : uuid serveur d'un utilisateur local, retrouvé par son email.
- * @param {string} idLocal id de l'utilisateur dans le localStorage
- * @returns {string} uuid serveur, ou l'id reçu s'il n'y a pas de correspondance
- */
-export const uuidServeurDe = (idLocal) => uuidServeurParEmail(getUtilisateur(idLocal)?.email) ?? idLocal;
-
-/**
  * Retourne les articles d'un utilisateur, lus dans le cache des articles du serveur.
- * @param {string} utilisateurId id local ou uuid serveur de l'utilisateur
+ * @param {string} utilisateurId uuid serveur de l'utilisateur
  * @returns {object[]}
  */
-export function getItemsDe(utilisateurId) { return articlesDuCacheDe(uuidServeurDe(utilisateurId)); }
-
-/**
- * Retourne les propositions sauvegardées dans le navigateur,
- * ou une liste vide s’il n’y en a pas encore.
- * @returns {object[]}
- */
-export function getAllPropositions() {
-    return lire(CLE_PROPOSITION) ?? [];
-}
-
-/**
- * Enregistre la liste des propositions dans le navigateur.
- * @param {object[]} liste liste des propositions à sauvegarder
- */
-export function sauvegarderPropositions(liste) {
-    ecrire(CLE_PROPOSITION, liste);
-}
+export function getItemsDe(utilisateurId) { return articlesDuCacheDe(utilisateurId); }
 
 /**
  * retourne seulement si l’utilisateur existe et est admin
@@ -143,28 +104,4 @@ export function estAdmin(id) {
 export function getNomComplet(userId) {
     const user = getUtilisateur(userId);
     return (user?.prenom ?? "") + " " + (user?.nom ?? "");
-}
-
-/**
- * Adapte la forme de donnee de l objet article recu pour correspondre a celui utilise
- * Traduit un article du module des utilisateurs (titre, image, unites)
- * vers le format du module d’échanges (nom, src, point)
- * @param {object} article
- * @returns {object}
- */
-export function adapterArticle(article) {
-    return {...article, nom: article.titre, src: article.image, point: Number(article.unites)}
-}
-
-/**
- * Transfère les articles de la proposition entre le proposeur et
- * le récepteur, sauvegarde la liste des utilisateurs,
- * puis met à jour la copie de l’utilisateur connecté utilisée par l’inventaire.
- * @param {object} proposition proposition acceptée
- */
-export function appliquerTransfert(proposition) {
-    const nouveauxUtilisateurs = transfererArticles(chargerUtilisateurs(), proposition);
-    sauvegarderUtilisateurs(nouveauxUtilisateurs);
-    const utilisateurConnecte = nouveauxUtilisateurs.find((u) => u.id === getUserConnected()?.id);
-    if (utilisateurConnecte) setUserConnected(utilisateurConnecte);
 }

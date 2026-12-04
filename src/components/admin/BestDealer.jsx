@@ -1,6 +1,6 @@
 import Card from "@mui/material/Card";
 import {useEffect, useState} from "react";
-import {meilleurDealer} from "../../utils/admin/admin.js";
+import {meilleurDealer} from "../../utils/admin/httpAdmin.js";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';

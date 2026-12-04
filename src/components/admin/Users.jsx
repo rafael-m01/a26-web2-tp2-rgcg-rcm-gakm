@@ -2,7 +2,7 @@ import UserTable from "./UserTable.jsx";
 import UserFormulaire from "./UserFromulaire.jsx";
 import {Button, CircularProgress, Fade} from "@mui/material";
 import {useContext, useState} from "react";
-import {validationAvantSuppression} from "../../utils/admin/admin.js";
+import {validationAvantSuppression} from "../../utils/admin/httpAdmin.js";
 import Alert from "@mui/material/Alert";
 import CheckIcon from '@mui/icons-material/Check';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
@@ -27,7 +27,7 @@ export default function Users({users, setUsers, isFetching}){
     const [erreur, setErreur] = useState("")
     const [confirmerSuppression, setConfirmerSuppression] = useState(null)
     const userRef = useContext(UserRefConnectionContext)
-    const uuidUserConnected = userRef?.current?.id
+    const uuidUserConnected = userRef?.current?.uuid
 
     /**
      * Filtre les utilisateurs selon leur nom, prénom ou email
@@ -92,7 +92,7 @@ export default function Users({users, setUsers, isFetching}){
             {afficherUserForm ?
                 <UserFormulaire onCreer={ajouterUtilisateur}
                                 onAnnuler={()=>setAfficherUserForm(false)}
-                                erreur={erreur} setErreur={setErreur}/>
+                                erreur={erreur} setErreur={setErreur} users={users}/>
                 :
                 <>
                     <div className="div-btn-search">
@@ -128,7 +128,7 @@ export default function Users({users, setUsers, isFetching}){
                                    setConfirmerSuppression={setConfirmerSuppression}
                                    onConfirmDelete={handleDelete}/>
                     }
-
+                    {erreur && <h2>{erreur}</h2>}
                 </>
                 }
         </>

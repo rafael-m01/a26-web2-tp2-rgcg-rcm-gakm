@@ -1,10 +1,10 @@
 const URL_BASE = "http://localhost:8080/echanges";
 
-// TEMPORAIRE : utilisateurs du module d'administration, pour relier les ids locaux aux uuids du serveur
+// Utilisateurs du serveur (module d'administration)
 const URL_UTILISATEURS = "http://localhost:8080/api/utilisateurs";
 
-// TEMPORAIRE : utilisateurs du serveur chargés au démarrage de la page
-let utilisateursServeurTemporaire = [];
+// Utilisateurs du serveur, chargés au démarrage de la page d'échanges
+let cacheUtilisateurs = [];
 
 // Articles du serveur (entité Article du module utilisateurs), tous propriétaires confondus
 let cacheArticles = [];
@@ -181,25 +181,37 @@ export function articlesDuCacheDe(proprietaireId) {
     return cacheArticles.filter((a) => a.proprietaireId === proprietaireId);
 }
 
-/** TEMPORAIRE : charge les utilisateurs du serveur pour faire le pont avec les ids locaux, par email. */
-export async function chargerUtilisateursServeurTemporaire() {
-    utilisateursServeurTemporaire = await appeler(URL_UTILISATEURS);
+/**
+ * Traduit un utilisateur du serveur vers le format du module d'échanges :
+ * on ajoute id (= uuid) pour que les composants n'aient qu'un seul identifiant.
+ * @param {object} dto UsersDTO (uuid, nom, prenom, email, role, proposer, contreProposer, accepte)
+ * @returns {object} utilisateur avec id
+ */
+const adapterUtilisateur = (dto) => ({...dto, id: dto.uuid});
+
+/**
+ * Charge tous les utilisateurs du serveur dans le cache.
+ * @returns {Promise<object[]>}
+ */
+export async function listerUtilisateurs() {
+    const dtos = await appeler(URL_UTILISATEURS);
+    cacheUtilisateurs = dtos.map(adapterUtilisateur);
+    return cacheUtilisateurs;
 }
 
 /**
- * TEMPORAIRE : uuid serveur d'un utilisateur, retrouvé par son email.
- * @param {string} email
- * @returns {string|undefined}
+ * Retrouve un utilisateur dans le cache.
+ * @param {string} uuid uuid serveur de l'utilisateur
+ * @returns {object|undefined}
  */
-export function uuidServeurParEmail(email) {
-    return utilisateursServeurTemporaire.find((u) => u.email === email)?.uuid;
+export function utilisateurDuCache(uuid) {
+    return cacheUtilisateurs.find((u) => u.id === uuid);
 }
 
 /**
- * TEMPORAIRE : email d'un utilisateur du serveur, retrouvé par son uuid.
- * @param {string} uuid
- * @returns {string|undefined}
+ * Retourne tous les utilisateurs du cache.
+ * @returns {object[]}
  */
-export function emailServeurParUuid(uuid) {
-    return utilisateursServeurTemporaire.find((u) => u.uuid === uuid)?.email;
+export function utilisateursDuCache() {
+    return cacheUtilisateurs;
 }

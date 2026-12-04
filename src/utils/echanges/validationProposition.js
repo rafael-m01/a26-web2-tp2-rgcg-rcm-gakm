@@ -1,6 +1,5 @@
 import {getArticlesBloques} from "./echanges.js";
 import {estAdmin} from "./donneesEchanges.js";
-import {verifierDroit} from "../admin/admin.js";
 
 const MSG_AUCUN_DESTINATAIRE_CHOISI = "Veuillez sélectionner un destinataire pour l'échange.";
 const MSG_AUCUN_ARTICLE_OFFERT = "Vous devez choisir au moins un article à offrir.";
@@ -10,7 +9,6 @@ const MSG_PAS_DROIT_PROPOSITION = "Vous n'avez pas les autorisations nécessaire
 const MSG_DESTINATAIRE_ADMIN = "Les administrateurs ne participent pas aux échanges. Veuillez choisir un autre destinataire.";
 const MSG_DESCRIPTION_OBLIGATOIRE = "Une description est obligatoire pour une contre-proposition.";
 const MSG_AUCUN_ARTICLE_COMMUN = "Vous devez garder au moins un article de la proposition d'origine.";
-const MSG_ARTICLES_INDISPONIBLES = "Un des articles de cette proposition n'est plus disponible. L'échange ne peut pas être accepté."
 
 /**
  * Retourne le message d'erreur si le recepteur n a pas ete choisi,
@@ -37,14 +35,25 @@ const verifierArticleOffert = (proposition) => (
 );
 
 /**
+ * Indique si l'utilisateur a le droit demandé.
+ * Un administrateur ne participe pas aux échanges : il n'a aucun droit ici.
+ * @param {object|null} utilisateur utilisateur connecté (UsersDTO du serveur)
+ * @param {string} droit "proposer", "contreProposer" ou "accepte"
+ * @returns {boolean}
+ */
+export const aLeDroit = (utilisateur, droit) => (
+    utilisateur?.role !== "admin" && utilisateur?.[droit] === true
+);
+
+/**
  * Retourne le message d'erreur si l'utilisateur n'a pas le droit demandé,
  * ou null sinon.
- * @param {string} utilisateurId identifiant de l'utilisateur
+ * @param {object|null} utilisateur utilisateur connecté (UsersDTO du serveur)
  * @param {string} droit droit à vérifier ("proposer" ou "contreProposer")
  * @returns {string|null}
  */
-const verifierDroitProposition = (utilisateurId, droit) => (
-    !verifierDroit(utilisateurId, droit) ?
+const verifierDroitProposition = (utilisateur, droit) => (
+    !aLeDroit(utilisateur, droit) ?
         MSG_PAS_DROIT_PROPOSITION :
         null
 );
@@ -112,54 +121,26 @@ const verifierArticleCommun = (proposition, originale) => {
 }
 
 /**
- * Indique si l'utilisateur possède encore tous les articles demandés.
- * Un utilisateur introuvable ne possède rien.
- * @param {object|undefined} utilisateur utilisateur dont on vérifie l'inventaire
- * @param {string[]} ids identifiants des articles à vérifier
- * @returns {boolean} true si chaque article est dans son inventaire
- */
-const possedeTous = (utilisateur, ids) =>{
-    const idsPossedes = (utilisateur?.items ?? []).map((article) => article.id);
-    return ids.every((id) => idsPossedes.includes(id));
-}
-
-/**
- * Retourne le message d'erreur si un article de la proposition a changé
- * de propriétaire depuis son envoi, ou null sinon.
- * Les articles offerts doivent être chez le proposeur, et les articles
- * demandés chez le récepteur.
- * @param {object} proposition proposition à accepter
- * @param {object[]} utilisateurs liste actuelle de tous les utilisateurs
- * @returns {string|null}
- */
-export const verifierArticlesDisponibles = (proposition, utilisateurs) =>{
-    const proposeur = utilisateurs.find((u) => u.id === proposition.proposeurId);
-    const recepteur = utilisateurs.find((u) => u.id === proposition.recepteurId);
-    const disponibles = possedeTous(proposeur, proposition.itemsOfferts) && possedeTous(recepteur, proposition.itemsDemandes);
-    return disponibles ? null : MSG_ARTICLES_INDISPONIBLES;
-}
-
-/**
  * Valide une proposition avant son envoi.
  * Chaque zone du formulaire est vérifiée; pour une même zone, seule la
  * première erreur trouvée est retenue.
  * @param {object} proposition proposition construite par le formulaire
  * (recepteurId, itemsOfferts, itemsDemandes)
  * @param {object[]} propositions liste actuelle de toutes les propositions
- * @param {string} utilisateurId id de l'utilisateur qui propose
+ * @param {object|null} utilisateur utilisateur connecté qui propose (UsersDTO du serveur)
  * @param {string} droit droit de l’utilisateur à créer une proposition
  * @returns {object} une clé par zone en erreur (destinataire, itemsOfferts,
  * itemsDemandes, droit) avec son message; objet vide si la proposition est valide
  */
-export const validerProposition = (proposition, propositions, utilisateurId, droit = "proposer") => {
+export const validerProposition = (proposition, propositions, utilisateur, droit = "proposer") => {
     const erreurs = {};
     const erreurDestinataire = verifierDestinataireChoisi(proposition) ?? verifierDestinataireAdmin(proposition);
     if (erreurDestinataire) erreurs.destinataire = erreurDestinataire;
-    const erreurOfferts = verifierArticleOffert(proposition) ?? verifierArticleOffertBloque(proposition, propositions, utilisateurId);
+    const erreurOfferts = verifierArticleOffert(proposition) ?? verifierArticleOffertBloque(proposition, propositions, utilisateur?.uuid);
     if (erreurOfferts) erreurs.itemsOfferts = erreurOfferts;
     const erreurDemandes = verifierArticleDemande(proposition);
     if (erreurDemandes) erreurs.itemsDemandes = erreurDemandes;
-    const erreurDroitsProposition = verifierDroitProposition(utilisateurId, droit);
+    const erreurDroitsProposition = verifierDroitProposition(utilisateur, droit);
     if (erreurDroitsProposition) erreurs.droit = erreurDroitsProposition;
     return erreurs;
 }
@@ -171,12 +152,12 @@ export const validerProposition = (proposition, propositions, utilisateurId, dro
  * @param {object} proposition
  * @param {object} originale
  * @param {object[]} propositions
- * @param {string} utilisateurId
+ * @param {object|null} utilisateur utilisateur connecté qui contre-propose (UsersDTO du serveur)
  * @returns {object} une clé par zone en erreur (description, article)
  * avec son message; objet vide si la proposition est valide
  */
-export const validerContreProposition = (proposition, originale, propositions, utilisateurId) => {
-    const erreurs = validerProposition(proposition, propositions, utilisateurId, "contreProposer");
+export const validerContreProposition = (proposition, originale, propositions, utilisateur) => {
+    const erreurs = validerProposition(proposition, propositions, utilisateur, "contreProposer");
     const erreurDescription = verifierDescription(proposition);
     if (erreurDescription) erreurs.description = erreurDescription;
     const erreurArticles = verifierArticleCommun(proposition, originale);

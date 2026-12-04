@@ -102,7 +102,7 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
 
 
 
-export default function SideBar({users, setUsers, isFetching}) {
+export default function SideBar({users, setUsers, isFetching, erreur}) {
     const theme = useTheme();
 
     // Source IA
@@ -316,7 +316,9 @@ export default function SideBar({users, setUsers, isFetching}) {
                 <DrawerHeader />
 
                 {layout === "dashboard" && <DashBoard />}
-                {layout === "users" && <Users users={users} setUsers={setUsers} isFetching={isFetching}/>}
+                {layout === "users" && <Users users={users}
+                                              setUsers={setUsers}
+                                              isFetching={isFetching} erreur={erreur}/>}
                 {layout === "auditlog" && <AuditLog />}
                 {layout === "roles" && <RulesAndPermissions users={users} setUsers={setUsers}/>}
                 {layout === "settings" && <Settings />}
