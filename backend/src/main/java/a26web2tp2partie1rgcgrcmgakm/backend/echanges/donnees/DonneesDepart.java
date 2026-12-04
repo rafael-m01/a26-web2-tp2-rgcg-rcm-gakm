@@ -97,11 +97,13 @@ public class DonneesDepart {
         return article;
     }
 
+/**
      private Wish creerWish(String titre, String src,String proprietaire) {
 
         Wish wish = wishRepository.save(new Wish(UUID.randomUUID().toString(),titre,src,proprietaire));
         logger.info("wish creéé" + wish );
         return wish;
     }
+ **/
 
 }
