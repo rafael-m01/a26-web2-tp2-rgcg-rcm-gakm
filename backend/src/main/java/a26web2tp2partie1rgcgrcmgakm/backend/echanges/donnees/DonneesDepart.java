@@ -63,6 +63,16 @@ public class DonneesDepart {
         Article niche = creerArticle("Niche", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbSPZKj30juB1UtAHtKqUM2wQJvTTjtmFyKdk8c46rZw&s=10", 45, "Niche pour chien en bois", "bon", uuidMarie);
         Article aspirateur = creerArticle("Aspirateur", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYvTkwDl6exWJQohPyW194dPVsU9VCaBBRJAFizrN8mw&s=10", 30, "Aspirateur traîneau performant", "occasion", uuidMarie);
 
+        creerWish("Moulin à café manuel","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdxtZ5phALRFCWOeECgmO7tOjsepvCQA2YNeoBIvxZqQ&s=10",uuidJean);
+        creerWish("Cafetière à piston (French Press)","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrGG6GmJVH9ki4j6qMEMK_4Y8MQ8RDMhbIsqOi8J-1CQ&s=10",uuidJean);
+        creerWish("Tasse isotherme en céramique","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTgg9HxeOjUzLx4ug6dtUTnUtnMJj3vlXCGDBUJctlNw&s",uuidJean);
+
+        creerWish("Sac à dos de randonnée 30L","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEqwJGtB1vxg7zRBUPyiDoHii5JhpWVkKb98SCg9LGsA&s=10",uuidMarie);
+        creerWish("Bâtons de marche télescopiques","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe0D1dtK_92JADIjnIpzLhQlbQU-7VGIfH56wiD4fUTw&s=10",uuidMarie);
+        creerWish("Gourde isotherme 1L","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2jg2KpROiV4LeJAPNJKCtsxnnR5IS_UQ1Ec9IAYIg-Q&s",uuidMarie);
+        creerWish("Chaussures de trail imperméables","https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGl5F7hrVzcD0yrw_8Cv8il7ZAV-In--TSl3yiwVSCyg&s=10",uuidMarie);
+
+
         // Proposition 1 : Jean offre son vélo et demande le latte de Marie
         Proposition proposition1 = propositionRepository.save(new Proposition(
                 StatutProposition.EN_ATTENTE,
@@ -101,11 +111,11 @@ public class DonneesDepart {
         return article;
     }
 
-     private Wish creerWish(String titre, String src, String proprietaire) {
+     private void creerWish(String titre, String src, String proprietaire) {
 
         Wish wish = wishRepository.save(new Wish(UUID.randomUUID().toString(),titre,src,proprietaire));
         logger.info("wish creéé" + wish );
-        return wish;
+
     }
 
 }
