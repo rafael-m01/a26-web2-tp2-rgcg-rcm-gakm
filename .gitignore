@@ -7,13 +7,15 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dépendances et build du frontend (Vite)
+node_modules/
+dist/
+dist-ssr/
 *.local
 .idea/
 
 # Editor directories and files
+*.iml
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -23,8 +25,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# IntelliJ IDEA
-*.iml
 
 # Spring Boot / Maven
 backend/target/

@@ -15,4 +15,5 @@ public interface PropositionRepository extends CrudRepository<Proposition, Strin
     Optional<Proposition> findFirstByUuid(String uuid);
 
     Optional<Proposition> findByUuid(String uuid);
+    boolean existsByDescription(String description);
 }

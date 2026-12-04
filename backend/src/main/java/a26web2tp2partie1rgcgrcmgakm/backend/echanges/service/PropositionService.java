@@ -1,5 +1,6 @@
 package a26web2tp2partie1rgcgrcmgakm.backend.echanges.service;
 
+import a26web2tp2partie1rgcgrcmgakm.backend.admin.repository.UsersRepository;
 import a26web2tp2partie1rgcgrcmgakm.backend.admin.service.ActivityService;
 import a26web2tp2partie1rgcgrcmgakm.backend.admin.service.UsersService;
 import a26web2tp2partie1rgcgrcmgakm.backend.echanges.dto.ChangementStatutDTO;
@@ -33,17 +34,60 @@ public class PropositionService {
     private final UsersService usersService;
     private final ActivityService activityService;
     private final ArticleRepository articleRepository;
+    private final UsersRepository usersRepository;
 
-    public PropositionService(PropositionRepository propositionRepository, PropositionValidateur propositionValidateur, UsersService usersService, ActivityService activityService, ArticleRepository articleRepository) {
+    public PropositionService(PropositionRepository propositionRepository, PropositionValidateur propositionValidateur, UsersService usersService, ActivityService activityService, ArticleRepository articleRepository, UsersRepository usersRepository) {
         this.propositionRepository = propositionRepository;
         this.propositionValidateur = propositionValidateur;
         this.usersService = usersService;
         this.activityService = activityService;
         this.articleRepository = articleRepository;
+        this.usersRepository = usersRepository;
     }
 
     private Proposition trouverProposition(String uuid){
-        return propositionRepository.findByUuid(uuid).orElseThrow( () -> new PropositionNotFoundException("Proposition introuvable " + uuid));
+        return propositionRepository.findByUuid(uuid).orElseThrow( () -> new PropositionNotFoundException("Proposition introuvable."));
+    }
+
+    /** Prénom et nom d'un utilisateur, pour les messages lisibles (jamais son uuid). */
+    private String nomUtilisateur(String uuid) {
+        return usersRepository.findByUuid(uuid)
+                .map((u) -> u.getPrenom() + " " + u.getNom())
+                .orElse("un utilisateur supprimé");
+    }
+
+    /** Titres des articles existants, séparés par des virgules (jamais leurs uuid). */
+    private String titres(List<String> uuids) {
+        List<String> liste = uuids.stream()
+                .map(articleRepository::findArticleByUuid)
+                .filter(Objects::nonNull)
+                .map(Article::getTitre)
+                .toList();
+        return liste.isEmpty() ? "aucun article" : String.join(", ", liste);
+    }
+
+    /**
+     * Résumé lisible d'une proposition pour le journal d'activité,
+     * par exemple : « de Sophie Martin à Marie Durand : muffin contre Lambo ».
+     */
+    private String resume(String proposeur, String recepteur, List<String> offerts, List<String> demandes) {
+        return "de " + nomUtilisateur(proposeur) + " à " + nomUtilisateur(recepteur)
+                + " : " + titres(offerts) + " contre " + titres(demandes);
+    }
+
+    private String resume(Proposition p) {
+        return resume(p.getProposeur(), p.getRecepteur(), p.getOfferts(), p.getDemandes());
+    }
+
+    /** Libellé en français d'un statut, pour le journal d'activité. */
+    private String libelleStatut(StatutProposition statut) {
+        return switch (statut) {
+            case ACCEPTEE -> "acceptée";
+            case REFUSEE -> "refusée";
+            case ANNULEE -> "annulée";
+            case CONTRE_PROPOSEE -> "contre-proposée";
+            case EN_ATTENTE -> "en attente";
+        };
     }
 
     private void exigerValide(String message){
@@ -110,7 +154,8 @@ public class PropositionService {
     public PropositionDTO creer(PropositionDTO dto){
         exigerDroit(dto.getUuidProposeur(), "proposer", "Vous n'avez pas le droit de proposer.");
         PropositionDTO creee = enregistrerProposition(dto);
-        journaliser(dto.getUuidProposeur(), "Proposition", "Proposition " + creee.getUuid());
+        journaliser(dto.getUuidProposeur(), "Proposition", "Proposition " + resume(
+                creee.getUuidProposeur(), creee.getUuidRecepteur(), creee.getUuidsOfferts(), creee.getUuidsDemandes()));
         return creee;
     }
 
@@ -128,7 +173,7 @@ public class PropositionService {
         proposition.setStatut(changement.getStatut());
         PropositionDTO resultat = versDTOAvecBalance(propositionRepository.save(proposition));
         journaliser(changement.getUuidUtilisateur(), "Changement de statut",
-                "Statut " + changement.getStatut() + " pour la proposition " + uuid);
+                "Proposition " + resume(proposition) + " " + libelleStatut(changement.getStatut()));
         return resultat;
     }
 
@@ -139,7 +184,9 @@ public class PropositionService {
         if (dto.getUuidsOfferts() != null) proposition.setOfferts(new ArrayList<>(dto.getUuidsOfferts()));
         if (dto.getUuidsDemandes() != null) proposition.setDemandes(new ArrayList<>(dto.getUuidsDemandes()));
         exigerValide(propositionValidateur.validerArticles(proposition));
-        return versDTOAvecBalance(propositionRepository.save(proposition));
+        PropositionDTO resultat = versDTOAvecBalance(propositionRepository.save(proposition));
+        journaliser(dto.getUuidUtilisateur(), "Modification", "Proposition modifiée " + resume(proposition));
+        return resultat;
     }
 
     @Transactional
@@ -151,7 +198,8 @@ public class PropositionService {
         dto.setUuidOrigine(uuidOriginale);
         PropositionDTO nouvelle = enregistrerProposition(dto);
         originale.setStatut(StatutProposition.CONTRE_PROPOSEE);
-        journaliser(dto.getUuidProposeur(), "Contre-proposition", "Contre-proposition de " + uuidOriginale);
+        journaliser(dto.getUuidProposeur(), "Contre-proposition", "Contre-proposition " + resume(
+                nouvelle.getUuidProposeur(), nouvelle.getUuidRecepteur(), nouvelle.getUuidsOfferts(), nouvelle.getUuidsDemandes()));
         return nouvelle;
     }
 

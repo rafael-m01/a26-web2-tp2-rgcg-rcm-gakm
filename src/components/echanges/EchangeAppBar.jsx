@@ -24,10 +24,12 @@ export default function EchangeAppBar({onAjouter, recherche, onRecherche, peutPr
     return (
         <Box sx={{
             marginTop: '20px',
-            paddingX: 3,
+            paddingX: {xs: 2, sm: 3},
             paddingY: 2,
             display: 'flex',
             alignItems: 'center',
+            // En vue étroite, les éléments passent à la ligne au lieu de déborder
+            flexWrap: 'wrap',
             gap: 2,
             borderBottom: `3px solid ${COULEUR.BLEU_ROYAL}`,
         }}>
@@ -45,11 +47,14 @@ export default function EchangeAppBar({onAjouter, recherche, onRecherche, peutPr
                 borderRadius: '20px',
                 paddingX: 2,
                 paddingY: 0.5,
+                // Pleine largeur sur téléphone, taille fixe à partir des tablettes
+                flex: {xs: '1 1 100%', sm: '0 1 auto'},
+                minWidth: 0,
             }}>
                 <SearchIcon sx={{ color: COULEUR.TURQUOISE, marginRight: 1 }} />
                 <InputBase
                     placeholder="Rechercher un nom ou un article..."
-                    sx={{ width: '22ch' }}
+                    sx={{ width: {xs: '100%', sm: '22ch'} }}
                     name="recherche"
                     value={recherche}
                     onChange={(e) => onRecherche(e.target.value)}
