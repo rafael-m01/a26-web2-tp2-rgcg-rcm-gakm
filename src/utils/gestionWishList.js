@@ -1,63 +1,73 @@
-import {getUserConnected, setUserConnected} from "./connection.js";
 import {v4 as uuidv4} from "uuid";
 
+const URL_BASE = "http://localhost:8080/utilisateurs";
 
-const CLE = "users"
 
-export function removeWishFromUser(id){
-    let users = JSON.parse(localStorage.getItem(CLE))
+export async function removeWishFromUser(uuid){
 
-    let userToUpdate = users.find(user => user.id === getUserConnected().id)
+    const response = await fetch(`${URL_BASE}/deleteArticle/${uuid}`,
+        {
+            method : "DELETE"
+        });
 
-    if(userToUpdate){
+    if(!response.ok){throw new Error(`impossible d'éffacer le wish ${uuid}`)}
 
-        userToUpdate.wishList = userToUpdate.wishList.filter(item => item.id !== id);
+    return response;
+}
+
+export async function addWishToUser(wish){
+
+    const dto = {
+        uuid : uuidv4(),
+        titre: wish.titre,
+        src: wish.src,
+        proprietaire : wish.proprietaire
 
     }
 
-    setUserConnected(userToUpdate)
+    const response = await fetch(`${URL_BASE}/addWish`,{
+        method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(dto)});
 
-    localStorage.setItem(CLE, JSON.stringify(users));
+    if(!response.ok){throw new Error("Erreur lors de l'ajout d'un wish")}
+
+    return await response.json();
 }
 
-export function addWishToUser(userConnected, wish){
-    let users = JSON.parse(localStorage.getItem(CLE))
+export async function getAllWishes(uuidUtilisateurConnecte){
+    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}`);
 
-    const userToUpdate = users.find(user => user.id === userConnected.id)
+    if(!response.ok){throw new Error("Erreur lors de la récupération des articles")}
 
-    if(userToUpdate){
-        const nouveauWish = {id: uuidv4(),...wish}
-        userToUpdate.wishList = [nouveauWish, ...userToUpdate?.wishList ?? [],]
-    }
+    const body = await response.json();
 
-    setUserConnected(userToUpdate)
 
-    localStorage.setItem(CLE, JSON.stringify(users))
+    return body;
+}
+
+export async function getSearchedWishes(uuidUtilisateurConnecte, keyword){
+
+    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}/${keyword}`);
+
+    if(!response.ok){throw new Error("Erreur lors de la récupération des wishes avec keyword")}
+
+    const body = await response.json();
+
+
+    return body;
 
 }
 
-export function getAllWishes(userConnected){
-    let users = JSON.parse(localStorage.getItem(CLE))
+export async function getWishesFromUser(uuid){
 
-    const currentUser = users.find(user => user.id === userConnected.id)
+    const response = await fetch(`${URL_BASE}/wishesUser/${uuid}`);
 
-    if(currentUser){
+    if(!response.ok){throw new Error("Erreur lors de la récupération des wishes du user " + uuid)}
 
-        return users
-            .filter(user => user.id !== userConnected.id)
-            .flatMap(user => user.wishList || []);
+    const body = await response.json();
 
-    }
-}
 
-export function getSearchedWishes(keyword,userConnected){
-
-    return getAllWishes(userConnected).filter(wish => {
-
-        if (!wish || !wish.titre) return false;
-
-        return wish.titre.toLowerCase().includes(keyword.toLocaleLowerCase())
-
-    })
+    return body;
 
 }
