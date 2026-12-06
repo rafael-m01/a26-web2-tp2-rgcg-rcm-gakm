@@ -31,3 +31,7 @@ backend/target/
 # H2 Database
 *.mv.db
 *.trace.db
+
+# Node installé par frontend-maven-plugin et build Maven
+service-web/frontend/node/
+target/

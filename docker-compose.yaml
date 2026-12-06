@@ -8,9 +8,10 @@ services:
       MYSQL_DATABASE: debiledb
       MYSQL_USER: user
       MYSQL_PASSWORD: papillon
-    # Production : aucun port publié, la BD n'est joignable que par service-web (réseau interne)
+
     volumes:
       - mysql_data:/var/lib/mysql
+    #Trouve par IA
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uuser", "-ppapillon"]
       interval: 5s
@@ -25,7 +26,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/debiledb
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: papillon
-    # Seul le serveur Tomcat est visible ; pas d'agent de débogage
     ports:
       - "8080:8080"
     depends_on:

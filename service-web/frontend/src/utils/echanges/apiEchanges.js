@@ -1,7 +1,7 @@
-const URL_BASE = "http://localhost:8080/echanges";
+const URL_BASE = "/echanges";
 
 // Utilisateurs du serveur (module d'administration)
-const URL_UTILISATEURS = "http://localhost:8080/api/utilisateurs";
+const URL_UTILISATEURS = "/api/utilisateurs";
 
 // Utilisateurs du serveur, chargés au démarrage de la page d'échanges
 let cacheUtilisateurs = [];
