@@ -79,6 +79,19 @@ public class PropositionService {
         return resume(p.getProposeur(), p.getRecepteur(), p.getOfferts(), p.getDemandes());
     }
 
+    /**
+     * Type d'activité d'un changement de statut, pour que le filtre du journal
+     * d'audit (TYPES_ACTIVITE du front) distingue acceptation, refus et annulation.
+     */
+    private String typeActivite(StatutProposition statut) {
+        return switch (statut) {
+            case ACCEPTEE -> "Acceptation";
+            case REFUSEE -> "Refus";
+            case ANNULEE -> "Annulation";
+            case CONTRE_PROPOSEE, EN_ATTENTE -> "Changement de statut";
+        };
+    }
+
     /** Libellé en français d'un statut, pour le journal d'activité. */
     private String libelleStatut(StatutProposition statut) {
         return switch (statut) {
@@ -172,7 +185,7 @@ public class PropositionService {
         }
         proposition.setStatut(changement.getStatut());
         PropositionDTO resultat = versDTOAvecBalance(propositionRepository.save(proposition));
-        journaliser(changement.getUuidUtilisateur(), "Changement de statut",
+        journaliser(changement.getUuidUtilisateur(), typeActivite(changement.getStatut()),
                 "Proposition " + resume(proposition) + " " + libelleStatut(changement.getStatut()));
         return resultat;
     }
