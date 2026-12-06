@@ -110,12 +110,11 @@ public class DonneesDepart {
         logger.info("Article créé : " + article);
         return article;
     }
-
-     private void creerWish(String titre, String src, String proprietaire) {
+    
+    private void creerWish(String titre, String src, String proprietaire) {
 
         Wish wish = wishRepository.save(new Wish(UUID.randomUUID().toString(),titre,src,proprietaire));
         logger.info("wish creéé" + wish );
 
     }
-
 }
