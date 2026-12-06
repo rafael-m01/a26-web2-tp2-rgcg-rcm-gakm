@@ -26,8 +26,6 @@ import {UserRefConnectionContext} from "../../contexts/UserRefConnectionContext.
  */
 export default function PermissionsPanel({user, onModify, users}){
 
-    console.log("MON COMPOSANT PERMISSIONS PANEL EST EXECUTE");
-
     const [succes, setSucces] = useState(false)
     const [error, setError] = useState("")
     const userRef = useContext(UserRefConnectionContext);
