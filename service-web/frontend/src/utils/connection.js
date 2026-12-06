@@ -1,4 +1,4 @@
-const URL_BASE = "http://localhost:8080/connexion";
+const URL_BASE = "/connexion";
 const CLE = "UtilisateurConnecté";
 
 // function qui ajoute l'utilisateur connecté dans le local storage

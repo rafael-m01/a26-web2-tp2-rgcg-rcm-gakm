@@ -1,6 +1,6 @@
 import {v4 as uuidv4} from "uuid";
 
-const URL_BASE = "http://localhost:8080/utilisateurs";
+const URL_BASE = "/utilisateurs";
 
 export async function findAllArticlesFromUser(uuid){
     const response = await fetch(`${URL_BASE}/allArticles/${uuid}`);
