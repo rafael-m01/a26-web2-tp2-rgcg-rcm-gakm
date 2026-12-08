@@ -15,7 +15,8 @@ function WishListTab(){
     function handleSearchWish(e) {
         e.preventDefault()
         const formSearch = new FormData(e.target)
-        const result = getSearchedWishes(formSearch.get("Rechercher Wish"),getUserConnected())
+        const result = getSearchedWishes(getUserConnected(),formSearch.get("Rechercher Wish"))
+
 
         setSearchedWishes([...result])
     }
