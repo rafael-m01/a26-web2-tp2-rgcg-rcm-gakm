@@ -19,7 +19,7 @@ import {useContext, useRef, useState} from "react";
 import EchangeAffichage from "../echanges/EchangeAffichage.jsx";
 
 import {LogStateContext} from "../../contexts/LogStateContext.jsx";
-import {getUserConnected, setUserConnected} from "../../utils/connection.js";
+import {getUserConnected, logout, setUserConnected} from "../../utils/connection.js";
 import WishListTab from "./WishListTab.jsx";
 import {WishOtherUserContext} from "../../contexts/WishOtherUserContext.jsx";
 
@@ -79,7 +79,7 @@ function MenuApp() {
         switch(setting) {
             case 'Logout':
                 connection.setConnection(false);
-                setUserConnected(null);
+                logout();
         }
     }
 

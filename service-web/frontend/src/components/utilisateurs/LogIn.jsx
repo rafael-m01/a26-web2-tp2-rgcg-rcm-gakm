@@ -6,7 +6,7 @@ import Container from "@mui/material/Container";
 import { useContext, useState } from "react";
 
 import { LogStateContext } from "../../contexts/LogStateContext.jsx";
-import { setUserConnected, findUser } from "../../utils/connection.js";
+import {findUser } from "../../utils/connection.js";
 import { UserRefConnectionContext } from "../../contexts/UserRefConnectionContext.jsx";
 
 function LogIn() {
@@ -32,8 +32,6 @@ function LogIn() {
 
 
             user.current = userFound;
-
-            setUserConnected(userFound);
 
 
             connection.setConnection(true);

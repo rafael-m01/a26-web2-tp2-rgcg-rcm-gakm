@@ -3,7 +3,7 @@ import {v4 as uuidv4} from "uuid";
 const URL_BASE = "/utilisateurs";
 
 export async function findAllArticlesFromUser(uuid){
-    const response = await fetch(`${URL_BASE}/allArticles/${uuid}`);
+    const response = await fetch(`${URL_BASE}/allArticles/${uuid}`,{credentials: "include"});
 
     if(!response.ok){throw new Error("Erreur lors de la récupération des articles")}
 
@@ -28,6 +28,7 @@ export async function addArticleToUser(article){
 
     const response = await fetch(`${URL_BASE}/addArticle`,{
         method:"POST",
+        credentials: "include",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify(dto)});
 
@@ -52,6 +53,7 @@ export async function modifyArticleFromUser(article,uuid){
     const response = await fetch(`${URL_BASE}/modifyArticle`,
         {
            method:"PATCH",
+            credentials: "include",
            headers: {"Content-Type":"application/json"},
             body: JSON.stringify(dto)
         });
@@ -66,7 +68,8 @@ export async function removeArticleFromUser(uuid){
 
     const response = await fetch(`${URL_BASE}/deleteArticle/${uuid}`,
         {
-            method : "DELETE"
+            method : "DELETE",
+            credentials: "include"
         });
 
     if(!response.ok){throw new Error(`impossible d'éffacer article ${uuid}`)}

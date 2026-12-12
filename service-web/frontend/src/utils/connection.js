@@ -1,21 +1,38 @@
 const URL_BASE = "/connexion";
 const CLE = "UtilisateurConnecté";
 
-// function qui ajoute l'utilisateur connecté dans le local storage
-export function setUserConnected(user){
+// Récupère l'utilisateur connecté depuis la session du backend
+export async function getUserConnected() {
 
-    localStorage.setItem(CLE,JSON.stringify(user));
+    const response = await fetch(`${URL_BASE}/me`, {
+        method: "GET",
+        credentials: "include"
+    });
+
+    if (response.status === 401) return null;
+
+    const body = await response.json();
+
+    if (!response.ok) throw new Error(body.message);
+
+    return body;
 }
 
-// fuction qui donne l'utilisateur connecté dand le local storage
-export function getUserConnected(){
+// Déconnexion côté serveur
+export async function logout() {
 
-    return JSON.parse(localStorage.getItem(CLE));
+    const response = await fetch(`${URL_BASE}/logout`, {
+        method: "POST",
+        credentials: "include"
+    });
+
+    if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.message);
+    }
 }
-
-
 export async function findUser(email, password){
-    const response = await fetch(`${URL_BASE}/${email}/${password}`);
+    const response = await fetch(`${URL_BASE}/${email}/${password}`, {credentials:"include"});
     const body = await response.json();
     if (!response.ok) throw new Error(body.message);
 

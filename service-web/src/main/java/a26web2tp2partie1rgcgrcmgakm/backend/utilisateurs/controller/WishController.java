@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://localhost:5173",allowCredentials = "true")
 @RestController
 @RequestMapping("/utilisateurs")
 public class WishController {
@@ -18,6 +18,7 @@ public class WishController {
     private final WishService wishService;
 
     public WishController(WishService wishService){
+
         this.wishService = wishService;
     }
 
@@ -53,7 +54,9 @@ public class WishController {
     }
 
     @GetMapping("/searchWish/{uuidUtilisateurConnecte}/{keyword}")
-    public List<WishDTO> getSearchedWishes(@PathVariable String uuidUtilisateurConnecte,@PathVariable String keyword){
+    public List<WishDTO> getSearchedWishes(
+            @PathVariable String uuidUtilisateurConnecte,
+            @PathVariable String keyword){
 
         logger.info("rercher  "+ keyword + "dans les wishes sauf de l`usager " + uuidUtilisateurConnecte);
         return wishService.getSearchedWishes(uuidUtilisateurConnecte, keyword);

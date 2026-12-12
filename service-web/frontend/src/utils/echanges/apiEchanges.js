@@ -18,7 +18,7 @@ let cacheArticles = [];
  * @throws {Error} avec le message du serveur si la réponse n'est pas ok
  */
 async function appeler(url, options) {
-    const reponse = await fetch(url, options);
+    const reponse = await fetch(url, { ...options, credentials: "include" });
     const corps = await reponse.json();
     if (!reponse.ok) throw new Error(corps.message);
     return corps;

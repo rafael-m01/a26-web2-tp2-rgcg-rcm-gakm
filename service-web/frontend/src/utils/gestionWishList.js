@@ -7,7 +7,8 @@ export async function removeWishFromUser(uuid){
 
     const response = await fetch(`${URL_BASE}/deleteArticle/${uuid}`,
         {
-            method : "DELETE"
+            method : "DELETE",
+            credentials: "include"
         });
 
     if(!response.ok){throw new Error(`impossible d'éffacer le wish ${uuid}`)}
@@ -27,6 +28,7 @@ export async function addWishToUser(wish){
 
     const response = await fetch(`${URL_BASE}/addWish`,{
         method:"POST",
+        credentials: "include",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify(dto)});
 
@@ -36,7 +38,7 @@ export async function addWishToUser(wish){
 }
 
 export async function getAllWishes(uuidUtilisateurConnecte){
-    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}`);
+    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}`,{credentials: "include"});
 
     if(!response.ok){throw new Error("Erreur lors de la récupération des articles")}
 
@@ -48,7 +50,7 @@ export async function getAllWishes(uuidUtilisateurConnecte){
 
 export async function getSearchedWishes(uuidUtilisateurConnecte, keyword){
 
-    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}/${keyword}`);
+    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}/${keyword}`,{credentials: "include"});
 
     if(!response.ok){throw new Error("Erreur lors de la récupération des wishes avec keyword")}
 
@@ -61,7 +63,7 @@ export async function getSearchedWishes(uuidUtilisateurConnecte, keyword){
 
 export async function getWishesFromUser(uuid){
 
-    const response = await fetch(`${URL_BASE}/wishesUser/${uuid}`);
+    const response = await fetch(`${URL_BASE}/wishesUser/${uuid}`,{credentials: "include"});
 
     if(!response.ok){throw new Error("Erreur lors de la récupération des wishes du user " + uuid)}
 
