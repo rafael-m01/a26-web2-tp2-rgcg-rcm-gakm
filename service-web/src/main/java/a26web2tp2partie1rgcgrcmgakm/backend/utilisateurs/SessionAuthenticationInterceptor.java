@@ -16,7 +16,7 @@ public class SessionAuthenticationInterceptor implements HandlerInterceptor {
                              HttpServletResponse response,
                              Object handler) throws Exception {
 
-        // Laisser passer les requêtes CORS preflight
+        //Laisse passer les requetes cors
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
