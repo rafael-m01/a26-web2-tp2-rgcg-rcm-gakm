@@ -5,10 +5,7 @@ const URL_BASE = "/utilisateurs";
 
 export async function removeWishFromUser(uuid){
 
-    const response = await fetch(`${URL_BASE}/deleteArticle/${uuid}`,
-        {
-            method : "DELETE"
-        });
+    const response = await fetch(`${URL_BASE}/deleteWish/${uuid}`, { method: "DELETE" });
 
     if(!response.ok){throw new Error(`impossible d'éffacer le wish ${uuid}`)}
 
@@ -32,7 +29,7 @@ export async function addWishToUser(wish){
 
     if(!response.ok){throw new Error("Erreur lors de l'ajout d'un wish")}
 
-    return await response.json();
+    return await response.text();
 }
 
 export async function getAllWishes(uuidUtilisateurConnecte){
@@ -48,8 +45,9 @@ export async function getAllWishes(uuidUtilisateurConnecte){
 
 export async function getSearchedWishes(uuidUtilisateurConnecte, keyword){
 
-    const response = await fetch(`${URL_BASE}/wishes/${uuidUtilisateurConnecte}/${keyword}`);
-
+    const response = await fetch(
+        `${URL_BASE}/searchWish/${uuidUtilisateurConnecte}/${encodeURIComponent(keyword)}`
+    );
     if(!response.ok){throw new Error("Erreur lors de la récupération des wishes avec keyword")}
 
     const body = await response.json();

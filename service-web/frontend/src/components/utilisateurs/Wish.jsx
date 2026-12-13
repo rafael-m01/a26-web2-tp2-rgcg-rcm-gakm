@@ -1,40 +1,50 @@
+
 import Card from "@mui/material/Card";
 import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import CardActions from "@mui/material/CardActions";
 import Button from "@mui/material/Button";
-import {removeWishFromUser} from "../../utils/gestionWishList.js";
-import {useContext} from "react";
-import {UpdateUsersContext} from "../../contexts/UpdateUsersContext.jsx";
-import {Grid} from "@mui/material";
-import {WishOtherUserContext} from "../../contexts/WishOtherUserContext.jsx";
+import { Grid } from "@mui/material";
 
+import { removeWishFromUser } from "../../utils/gestionWishList.js";
+import { getUserConnected } from "../../utils/connection.js";
 
-function Wish({id, imageSrc, titre}){
+import { useContext } from "react";
+import { UpdateUsersContext } from "../../contexts/UpdateUsersContext.jsx";
 
-    const updateData = useContext(UpdateUsersContext)
-    const wishOtherUser = useContext(WishOtherUserContext)
+function Wish({ id, imageSrc, titre, proprietaire }) {
 
-    function handleRemoveWish(){
+    const updateData = useContext(UpdateUsersContext);
 
-        removeWishFromUser(id)
-        updateData(new String("update"))
+    const user = getUserConnected();
+
+    const isOwner = user?.uuid === proprietaire;
+
+    async function handleRemoveWish() {
+        try {
+            await removeWishFromUser(id);
+
+            updateData(new String("update"));
+
+        } catch (error) {
+            console.error(error);
+        }
     }
-
 
     function handleContactUser() {
 
+        console.log("Contacter le propriétaire :", proprietaire);
     }
 
-    return(
+    return (
         <Grid size={12}>
+
             <Card
                 sx={{
                     width: "inherit",
                     height: 160,
                     padding: "10px",
-                    margin: "inherit",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -54,26 +64,45 @@ function Wish({id, imageSrc, titre}){
                     }}
                 />
 
+                <CardContent sx={{
+                    flexGrow: 1,
+                    textAlign: "center",
+                    padding: 0
+                }}>
 
-                <CardContent sx={{ flexGrow: 1, textAlign: "center", padding: 0 }}>
-                    <Typography gutterBottom variant="h5" component="div" sx={{ margin: 0 }}>
+                    <Typography variant="h5" component="div">
                         {titre}
                     </Typography>
+
                 </CardContent>
 
-
                 <CardActions sx={{ padding: 0, flexShrink: 0 }}>
-                    {wishOtherUser.current ? <Button size="large" variant="outlined" onClick={handleRemoveWish}>
-                        Contacter Usager
-                    </Button> : <Button size="large" variant="outlined" color="error" onClick={handleContactUser}>
-                        Retirer
-                    </Button>}
+
+                    {isOwner ? (
+                        <Button
+                            size="large"
+                            variant="outlined"
+                            color="error"
+                            onClick={handleRemoveWish}
+                        >
+                            Retirer
+                        </Button>
+                    ) : (
+                        <Button
+                            size="large"
+                            variant="outlined"
+                            onClick={handleContactUser}
+                        >
+                            Contacter Usager
+                        </Button>
+                    )}
 
                 </CardActions>
+
             </Card>
+
         </Grid>
-
     );
+}
 
-
-} export default Wish
+export default Wish;
