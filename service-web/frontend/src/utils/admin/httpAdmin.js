@@ -2,7 +2,7 @@ const url = ""
 
 
 export async function listerUtilisateurs(){
-    const response = await fetch(`${url}/api/utilisateurs`,{credentials: "include"})
+    const response = await fetch(`${url}/api/utilisateurs`)
     if (!response.ok){
         const raison = await response.json()
         throw new Error("Erreur lors de la recuperation des utilisateurs" + raison.message)
@@ -13,10 +13,7 @@ export async function listerUtilisateurs(){
 export async function ajouterUtilisateur(utilisateur, uuidUserConnected){
     const response = await fetch(`${url}/api/utilisateurs/post?uuidUserConnected=${uuidUserConnected}`, {
         method: "POST",
-        credentials: "include",
-        headers: {"Content-Type":"application/json",
-
-        },
+        headers: {"Content-Type":"application/json"},
         body: JSON.stringify(utilisateur)
     })
 
@@ -30,7 +27,6 @@ export async function ajouterUtilisateur(utilisateur, uuidUserConnected){
 export async function modifierUserRight(uuid, utilisateur, uuidUserConnected){
     const response = await fetch(`${url}/api/utilisateurs/droits/${uuid}?uuidUserConnected=${uuidUserConnected}`,{
         method: "PUT",
-        credentials: "include",
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify(utilisateur)
     })
@@ -45,8 +41,7 @@ export async function modifierUserRight(uuid, utilisateur, uuidUserConnected){
 
 export async function supprimerUtilisateurs(uuid, uuidUserConnected){
     const response = await fetch(`${url}/api/utilisateurs/delete/${uuid}?uuidUserConnected=${uuidUserConnected}`,{
-        method: "DELETE",
-        credentials: "include"
+        method: "DELETE"
     })
 
     if (!response.ok) {
@@ -66,7 +61,7 @@ export async function listerActivites(type, utilisateurUuid, date){
 
     const parametresToString = parametres.toString()
 
-    const response = await fetch(`${url}/api/activites${parametresToString ? `?${parametresToString}` : ""}`,{credentials: "include"})
+    const response = await fetch(`${url}/api/activites${parametresToString ? `?${parametresToString}` : ""}`)
     if (!response.ok) {
         const raison = await response.json()
         throw  new Error("Erreur lors de la recuperation des activites " + raison.message)
@@ -75,7 +70,7 @@ export async function listerActivites(type, utilisateurUuid, date){
 }
 
 export async function obtenirCote(uuid){
-    const response = await fetch(`${url}/echanges/utilisateurs/${uuid}/cote`, {credentials: "include"})
+    const response = await fetch(`${url}/echanges/utilisateurs/${uuid}/cote`)
 
     if (!response.ok){
         const raison = await response.json()
@@ -187,8 +182,7 @@ export function calculerStatistiques(users, activities){
 export async function enregistrerActivite(uuidUser, type, details = ""){
 
     const response = await fetch(`${url}/api/activites/post?uuidUtilisateur=${uuidUser}&type=${type}&details=${details}`, {
-        method: "POST",
-        credentials: "include"
+        method: "POST"
     })
 
     if (!response.ok) {
