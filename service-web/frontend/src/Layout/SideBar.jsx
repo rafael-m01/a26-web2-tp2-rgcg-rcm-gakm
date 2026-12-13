@@ -33,7 +33,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Avatar from "@mui/material/Avatar";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import {getUserConnected, setUserConnected} from "../utils/connection.js";
+import {getUserConnected} from "../utils/connection.js";
 import Settings from "../components/admin/Settings.jsx";
 import {useMediaQuery} from "@mui/material";
 
@@ -150,7 +150,7 @@ export default function SideBar({users, setUsers, isFetching, erreur}) {
         switch(setting) {
             case 'Logout':
                 connection.setConnection(false);
-                setUserConnected(null);
+
         }
     }
 

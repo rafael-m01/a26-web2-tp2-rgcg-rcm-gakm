@@ -32,9 +32,23 @@ export async function logout() {
     }
 }
 export async function findUser(email, password){
-    const response = await fetch(`${URL_BASE}/${email}/${password}`, {credentials:"include"});
+    const response = await fetch(`${URL_BASE}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+            email: email,
+            password: password
+        })
+    });
+
     const body = await response.json();
-    if (!response.ok) throw new Error(body.message);
+
+    if (!response.ok) {
+        throw new Error(body.message || body.detail || "Erreur de connexion");
+    }
 
     return body;
 

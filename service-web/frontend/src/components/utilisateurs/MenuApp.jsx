@@ -19,7 +19,7 @@ import {useContext, useRef, useState} from "react";
 import EchangeAffichage from "../echanges/EchangeAffichage.jsx";
 
 import {LogStateContext} from "../../contexts/LogStateContext.jsx";
-import {getUserConnected, logout, setUserConnected} from "../../utils/connection.js";
+import {getUserConnected, logout} from "../../utils/connection.js";
 import WishListTab from "./WishListTab.jsx";
 import {WishOtherUserContext} from "../../contexts/WishOtherUserContext.jsx";
 
