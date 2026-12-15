@@ -4,58 +4,42 @@ import Paper from "@mui/material/Paper";
 import { Grid, Stack } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
+
 import Wish from "./Wish.jsx";
 
 import {
     getAllWishes,
-    getSearchedWishes
+    getSearchedWishes,
+    removeWishFromUser
 } from "../../utils/gestionWishList.js";
 
 import { getUserConnected } from "../../utils/connection.js";
 
-import {useContext, useEffect, useState} from "react";
-import {UpdateUsersContext} from "../../contexts/UpdateUsersContext.jsx";
+import { useEffect, useState } from "react";
 
 function WishListTab() {
+
+    const user = getUserConnected();
+    const userUuid = user?.uuid;
 
     const [searchedWishes, setSearchedWishes] = useState([]);
     const [keyword, setKeyword] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const updateData = useContext(UpdateUsersContext);
-
-    const user = getUserConnected();
-
-    useEffect(() => {
-        async function loadWishes() {
-            try {
-                const result = await getAllWishes(user.uuid);
-                setSearchedWishes(result ?? []);
-            } catch (error) {
-                setError(error.message);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        if (user?.uuid) {
-            loadWishes();
-        }
-    }, [updateData]);
-
-    async function handleSearchWish(e) {
-        e.preventDefault();
-
+    // load wishes belonging to OTHER users
+    async function loadWishes() {
         try {
             setLoading(true);
             setError("");
 
-            const result = keyword.trim()
-                ? await getSearchedWishes(user.uuid, keyword)
-                : await getAllWishes(user.uuid);
+            const result = await getAllWishes(userUuid);
 
-            setSearchedWishes(result ?? []);
+            setSearchedWishes(
+                (result ?? []).filter(
+                    wish => wish.proprietaire !== userUuid
+                )
+            );
 
         } catch (error) {
             setError(error.message);
@@ -64,14 +48,66 @@ function WishListTab() {
         }
     }
 
+    useEffect(() => {
+        if (userUuid) {
+            loadWishes();
+        } else {
+            setLoading(false);
+        }
+    }, [userUuid]);
+
+    // search wishes belonging to OTHER users
+    async function handleSearchWish(e) {
+        e.preventDefault();
+
+        try {
+            setLoading(true);
+            setError("");
+
+            const result = keyword.trim()
+                ? await getSearchedWishes(userUuid, keyword)
+                : await getAllWishes(userUuid);
+
+            setSearchedWishes(
+                (result ?? []).filter(
+                    wish => wish.proprietaire !== userUuid
+                )
+            );
+
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // remove a wish
+    async function handleRemoveWish(id) {
+        try {
+            setError("");
+
+            await removeWishFromUser(id);
+
+            setSearchedWishes(previous =>
+                previous.filter(wish => wish.uuid !== id)
+            );
+
+        } catch (error) {
+            setError(error.message);
+        }
+    }
+
     return (
         <Container maxWidth="xl">
 
             <Container maxWidth="sm">
-                <Paper elevation={3} sx={{
-                    padding: "30px",
-                    marginTop: "30%"
-                }}>
+                <Paper
+                    elevation={3}
+                    sx={{
+                        padding: "30px",
+                        marginTop: "30%"
+                    }}
+                >
 
                     <Stack
                         direction="column"
@@ -93,7 +129,11 @@ function WishListTab() {
                         />
 
                         <Stack direction="row" spacing={4}>
-                            <Button variant="contained" type="submit">
+                            <Button
+                                variant="contained"
+                                type="submit"
+                                disabled={loading}
+                            >
                                 Chercher
                             </Button>
                         </Stack>
@@ -110,14 +150,17 @@ function WishListTab() {
                 <Paper
                     elevation={3}
                     sx={{
-                        backgroundImage: "linear-gradient(to top, #1976d2, white)",
+                        backgroundImage:
+                            "linear-gradient(to top, #1976d2, white)",
                         padding: "30px",
                         marginTop: "20px",
                         paddingBottom: "50px",
                         marginBottom: "30px"
                     }}
                 >
+
                     <Grid container spacing={4}>
+
                         {searchedWishes.map(wish => (
                             <Wish
                                 key={wish.uuid}
@@ -125,9 +168,12 @@ function WishListTab() {
                                 imageSrc={wish.src}
                                 titre={wish.titre}
                                 proprietaire={wish.proprietaire}
+                                handleRemoveWish={handleRemoveWish}
                             />
                         ))}
+
                     </Grid>
+
                 </Paper>
             )}
 

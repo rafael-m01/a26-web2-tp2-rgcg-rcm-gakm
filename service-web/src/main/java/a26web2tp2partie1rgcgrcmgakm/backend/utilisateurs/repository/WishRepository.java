@@ -7,12 +7,18 @@ import java.util.List;
 
 public interface WishRepository extends CrudRepository<Wish, Long> {
 
+    //find one wish using its unique UUID
     Wish findWishByUuid(String uuid);
 
-    List<Wish> findByUuidNot(String uuid);
+    //find all wishes belonging to other users
+    List<Wish> findByProprietaireNot(String proprietaire);
 
-    List<Wish> findByUuid(String uuid);
+    // find all wishes belonging to the connected user
+    List<Wish> findByProprietaire(String proprietaire);
 
-    List<Wish> findByTitreContainingIgnoreCaseAndUuidNot(String titre, String uuid);
-
+    // search wishes belonging to other users
+    List<Wish> findByTitreContainingIgnoreCaseAndProprietaireNot(
+            String titre,
+            String proprietaire
+    );
 }

@@ -18,16 +18,29 @@ function Modification(){
         currentPage.setCurrentPage("Articles")
     }
 
-    function handleModifyArticle(e) {
-        e.preventDefault()
-        const formAddArticle = new FormData(e.target)
-        const newArticle = Object.fromEntries(formAddArticle.entries())
+    async function handleModifyArticle(e) {
 
-        newArticle.proprietaire = getUserConnected().uuid
+        e.preventDefault();
 
-        modifyArticleFromUser(newArticle,currentPage.article.current.id)
+        const formData = new FormData(e.target);
+        const modifiedArticle = Object.fromEntries(formData.entries());
+
+        modifiedArticle.proprietaire = getUserConnected().uuid;
+        modifiedArticle.unites = Number(modifiedArticle.unites);
+
+        try {
+
+            await modifyArticleFromUser(
+                modifiedArticle,
+                currentPage.article.current.id
+            );
+
+            currentPage.setCurrentPage("Articles");
+
+        } catch (error) {
+            console.error("Erreur lors de la modification :", error);
+        }
         currentPage.setCurrentPage("Articles")
-
     }
 
     return(

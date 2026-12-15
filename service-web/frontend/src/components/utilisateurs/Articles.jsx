@@ -15,29 +15,38 @@ function Articles() {
 
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [deleteArticle,setDeleteArticle] = useState("");
+
     function handleAddArticlePage() {
         currentPage.setCurrentPage("AddArticle");
     }
 
     const user = getUserConnected();
 
-    const handleRemoveArticle = (id) => {
+    const handleRemoveArticle = async (id) => {
 
-        removeArticleFromUser(id)
-        setDeleteArticle(String(id));
+        try {
+            await removeArticleFromUser(id);
 
-    }
+            setItems(previousItems =>
+                previousItems.filter(item => item.uuid !== id)
+            );
+
+        } catch (error) {
+            console.error("Erreur lors de la suppression :", error);
+        }
+    };
 
     useEffect(() => {
 
         async function getItems() {
+
+            setLoading(true);
+
             try {
                 const response = await findAllArticlesFromUser(user.uuid);
                 setItems(response ?? []);
             } catch (error) {
-                console.error("Erreur lors du chargement des articles :", error);
-                setItems([]);
+                console.error("Erreur :", error);
             } finally {
                 setLoading(false);
             }
@@ -45,7 +54,7 @@ function Articles() {
 
         getItems();
 
-    }, [user.uuid, deleteArticle]);
+    }, [user.uuid]);
 
     return (
         <Container maxWidth="xl">

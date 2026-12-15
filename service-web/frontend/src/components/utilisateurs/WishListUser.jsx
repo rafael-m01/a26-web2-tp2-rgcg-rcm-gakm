@@ -1,5 +1,5 @@
 
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
@@ -9,56 +9,78 @@ import TextField from "@mui/material/TextField";
 
 import {
     addWishToUser,
-    getWishesFromUser
+    getWishesFromUser,
+    removeWishFromUser
 } from "../../utils/gestionWishList.js";
 
 import { getUserConnected } from "../../utils/connection.js";
-import { UpdateUsersContext } from "../../contexts/UpdateUsersContext.jsx";
 
 import Wish from "./Wish.jsx";
 
 function WishListUser() {
 
-    const updateData = useContext(UpdateUsersContext);
-
     const user = getUserConnected();
+    const userUuid = user?.uuid;
 
     const [wishes, setWishes] = useState([]);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
 
     async function loadWishes() {
         try {
-            const result = await getWishesFromUser(user.uuid);
+            setError("");
+
+            const result = await getWishesFromUser(userUuid);
+
             setWishes(result ?? []);
+
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        if (userUuid) {
+            loadWishes();
+        }
+    }, [userUuid]);
+
+    async function handleAddWish(e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const newWish = Object.fromEntries(formData.entries());
+
+        try {
+            setError("");
+
+            await addWishToUser({
+                titre: newWish.titre,
+                src: newWish.src,
+                proprietaire: userUuid
+            });
+
+            form.reset();
+
+            await loadWishes();
+
         } catch (error) {
             setError(error.message);
         }
     }
 
-    useEffect(() => {
-        if (user?.uuid) {
-            loadWishes();
-        }
-    }, [updateData]);
-
-    async function handleAddWish(e) {
-        e.preventDefault();
-
-        const formAddWish = new FormData(e.target);
-        const newWish = Object.fromEntries(formAddWish.entries());
-
+    async function handleRemoveWish(id) {
         try {
-            await addWishToUser({
-                titre: newWish.titre,
-                src: newWish.src,
-                proprietaire: user.uuid
-            });
+            setError("");
 
-            e.target.reset();
+            await removeWishFromUser(id);
 
-            await loadWishes();
-
-            updateData(new String("update"));
+            setWishes(previous =>
+                previous.filter(wish => wish.uuid !== id)
+            );
 
         } catch (error) {
             setError(error.message);
@@ -109,30 +131,42 @@ function WishListUser() {
 
             {error && <p>{error}</p>}
 
-            <Paper
-                elevation={3}
-                sx={{
-                    backgroundImage: "linear-gradient(to top, #1976d2, white)",
-                    padding: "30px",
-                    marginTop: "20px",
-                    paddingBottom: "50px",
-                    marginBottom: "30px"
-                }}
-            >
+            {loading && <p>Chargement des wishes...</p>}
 
-                <Grid container spacing={4}>
-                    {wishes.map(wish => (
-                        <Wish
-                            key={wish.uuid}
-                            id={wish.uuid}
-                            imageSrc={wish.src}
-                            titre={wish.titre}
-                            proprietaire={wish.proprietaire}
-                        />
-                    ))}
-                </Grid>
+            {!loading && (
+                <Paper
+                    elevation={3}
+                    sx={{
+                        backgroundImage:
+                            "linear-gradient(to top, #1976d2, white)",
+                        padding: "30px",
+                        marginTop: "20px",
+                        paddingBottom: "50px",
+                        marginBottom: "30px"
+                    }}
+                >
 
-            </Paper>
+                    <Grid container spacing={4}>
+                        {wishes.map(wish => (
+                            <Wish
+                                key={wish.uuid}
+                                id={wish.uuid}
+                                imageSrc={wish.src}
+                                titre={wish.titre}
+                                proprietaire={wish.proprietaire}
+                                handleRemoveWish={handleRemoveWish}
+                            />
+                        ))}
+                    </Grid>
+
+                    {wishes.length === 0 && (
+                        <p style={{ textAlign: "center" }}>
+                            Vous n'avez aucun wish.
+                        </p>
+                    )}
+
+                </Paper>
+            )}
 
         </Container>
     );

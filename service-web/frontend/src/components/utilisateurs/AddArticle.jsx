@@ -11,16 +11,24 @@ function AddArticle(){
 
     const currentPage = useContext(InventoryPageContext)
 
-    function handleAddArticle(e) {
+    async function handleAddArticle(e) {
 
-        e.preventDefault()
-        const formAddArticle = new FormData(e.target)
-        const newArticle = Object.fromEntries(formAddArticle.entries())
+        e.preventDefault();
 
-        newArticle.proprietaire = getUserConnected().uuid
+        const formAddArticle = new FormData(e.target);
+        const newArticle = Object.fromEntries(formAddArticle.entries());
 
-        addArticleToUser(newArticle);
+        newArticle.proprietaire = getUserConnected().uuid;
+        newArticle.unites = Number(newArticle.unites);
 
+        try {
+            await addArticleToUser(newArticle);
+
+            currentPage.setCurrentPage("Articles");
+
+        } catch (error) {
+            console.error("Erreur lors de l'ajout :", error);
+        }
         currentPage.setCurrentPage("Articles")
     }
 

@@ -13,7 +13,7 @@ import { getUserConnected } from "../../utils/connection.js";
 import { useContext } from "react";
 import { UpdateUsersContext } from "../../contexts/UpdateUsersContext.jsx";
 
-function Wish({ id, imageSrc, titre, proprietaire }) {
+function Wish({ id, imageSrc, titre, proprietaire,handleRemoveWish }) {
 
     const updateData = useContext(UpdateUsersContext);
 
@@ -21,16 +21,6 @@ function Wish({ id, imageSrc, titre, proprietaire }) {
 
     const isOwner = user?.uuid === proprietaire;
 
-    async function handleRemoveWish() {
-        try {
-            await removeWishFromUser(id);
-
-            updateData(new String("update"));
-
-        } catch (error) {
-            console.error(error);
-        }
-    }
 
     function handleContactUser() {
 
@@ -78,24 +68,16 @@ function Wish({ id, imageSrc, titre, proprietaire }) {
 
                 <CardActions sx={{ padding: 0, flexShrink: 0 }}>
 
-                    {isOwner ? (
+                    {isOwner &&
                         <Button
                             size="large"
                             variant="outlined"
                             color="error"
-                            onClick={handleRemoveWish}
+                            onClick={()=>{handleRemoveWish(id)}}
                         >
                             Retirer
                         </Button>
-                    ) : (
-                        <Button
-                            size="large"
-                            variant="outlined"
-                            onClick={handleContactUser}
-                        >
-                            Contacter Usager
-                        </Button>
-                    )}
+                    }
 
                 </CardActions>
 
