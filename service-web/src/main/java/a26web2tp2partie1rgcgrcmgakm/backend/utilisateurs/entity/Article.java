@@ -32,7 +32,6 @@ public class  Article {
 
     private int unites;
 
-    /** uuid du propriétaire actuel (pas d'entité Utilisateur pour l'instant) */
     private String proprietaire;
 
     public Article(String uuid, String titre, String src, int unites, String description, String etat, String proprietaire) {

@@ -4,19 +4,20 @@ import Paper from "@mui/material/Paper";
 import { Grid, Stack } from "@mui/material";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-
 import Wish from "./Wish.jsx";
-
 import {
     getAllWishes,
     getSearchedWishes,
     removeWishFromUser
 } from "../../utils/gestionWishList.js";
-
 import { getUserConnected } from "../../utils/connection.js";
-
 import { useEffect, useState } from "react";
 
+/**
+ * Fonction qui gère l'affichage de la liste de wishes disponible pour recherche ( autre que mes wishes)
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function WishListTab() {
 
     const user = getUserConnected();
@@ -27,7 +28,7 @@ function WishListTab() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // load wishes belonging to OTHER users
+    // load wishes des autres usagers
     async function loadWishes() {
         try {
             setLoading(true);
@@ -56,7 +57,7 @@ function WishListTab() {
         }
     }, [userUuid]);
 
-    // search wishes belonging to OTHER users
+    // cherche les wishes des autres usagers
     async function handleSearchWish(e) {
         e.preventDefault();
 
@@ -81,7 +82,7 @@ function WishListTab() {
         }
     }
 
-    // remove a wish
+    // efface wish
     async function handleRemoveWish(id) {
         try {
             setError("");

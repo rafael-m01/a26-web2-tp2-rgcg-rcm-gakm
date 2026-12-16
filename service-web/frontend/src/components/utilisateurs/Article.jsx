@@ -9,7 +9,19 @@ import Chip from "@mui/material/Chip";
 import {useContext} from "react";
 import {InventoryPageContext} from "../../contexts/InventoryPageContext.jsx";
 
-
+/**
+ * Défine l'article dans le frontend
+ * @param param0
+ * @param param0.id
+ * @param param0.titre
+ * @param param0.imageSrc
+ * @param param0.description
+ * @param param0.etat
+ * @param param0.unites
+ * @param param0.handleRemoveArticle
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function Article({id, titre,imageSrc, description,etat, unites, handleRemoveArticle}){
 
     const currentPage = useContext(InventoryPageContext)

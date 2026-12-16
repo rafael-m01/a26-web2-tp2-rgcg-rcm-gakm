@@ -13,7 +13,7 @@ export function getUserConnected(){
     return JSON.parse(localStorage.getItem(CLE));
 }
 
-
+// Function pour trouver l'utilisateur par email et password
 export async function findUser(email, password){
     const response = await fetch(`${URL_BASE}/${email}/${password}`);
     const body = await response.json();

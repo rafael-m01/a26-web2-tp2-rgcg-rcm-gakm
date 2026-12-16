@@ -7,6 +7,12 @@ import {getUserConnected} from "../../utils/connection.js";
 import {useContext} from "react";
 import {InventoryPageContext} from "../../contexts/InventoryPageContext.jsx";
 
+
+/**
+ * function utilisé pour ajouter des articles, gere le formulaire
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function AddArticle(){
 
     const currentPage = useContext(InventoryPageContext)

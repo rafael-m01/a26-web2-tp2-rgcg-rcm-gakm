@@ -7,12 +7,12 @@ import java.util.List;
 
 public interface ArticleRepository extends CrudRepository<Article, Long> {
 
-    // find article by article id
+    // trouver article par id
     Article findArticleByUuid(String uuid);
 
-    // delete article from suer
+    // efface article de l'usager
     void deleteArticlesByProprietaire(String proprietaire);
 
-    // find all articles from user
+    // trouver tous les articles de l'usager
     List<Article> findAllByProprietaire(String proprietaire);
 }

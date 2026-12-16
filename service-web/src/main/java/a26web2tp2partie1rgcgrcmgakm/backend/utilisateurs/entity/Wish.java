@@ -26,8 +26,6 @@ public class Wish {
 
     private String src;
 
-
-    /** uuid du propriétaire actuel (pas d'entité Utilisateur pour l'instant) */
     private String proprietaire;
 
     public Wish(String uuid, String titre, String src, String proprietaire) {

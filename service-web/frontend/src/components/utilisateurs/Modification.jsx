@@ -1,5 +1,4 @@
 import {useContext} from "react";
-import {UpdateUsersContext} from "../../contexts/UpdateUsersContext.jsx";
 import {addArticleToUser, modifyArticleFromUser} from "../../utils/gestionArticles.js";
 import {getUserConnected} from "../../utils/connection.js";
 import Container from "@mui/material/Container";
@@ -9,6 +8,11 @@ import Button from "@mui/material/Button";
 import {InventoryPageContext} from "../../contexts/InventoryPageContext.jsx";
 
 
+/**
+ * Composant pour modifier un Article
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function Modification(){
 
     const currentPage = useContext(InventoryPageContext)

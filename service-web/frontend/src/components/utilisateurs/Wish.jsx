@@ -6,26 +6,30 @@ import Typography from "@mui/material/Typography";
 import CardActions from "@mui/material/CardActions";
 import Button from "@mui/material/Button";
 import { Grid } from "@mui/material";
-
 import { removeWishFromUser } from "../../utils/gestionWishList.js";
 import { getUserConnected } from "../../utils/connection.js";
 
 import { useContext } from "react";
 import { UpdateUsersContext } from "../../contexts/UpdateUsersContext.jsx";
 
+/**
+ * Fonction qui defini le wish de l'usager
+ * @param param0
+ * @param param0.id
+ * @param param0.imageSrc
+ * @param param0.titre
+ * @param param0.proprietaire
+ * @param param0.handleRemoveWish
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function Wish({ id, imageSrc, titre, proprietaire,handleRemoveWish }) {
 
     const updateData = useContext(UpdateUsersContext);
-
     const user = getUserConnected();
 
     const isOwner = user?.uuid === proprietaire;
 
-
-    function handleContactUser() {
-
-        console.log("Contacter le propriétaire :", proprietaire);
-    }
 
     return (
         <Grid size={12}>

@@ -4,7 +4,11 @@ import AddArticle from "./AddArticle.jsx";
 import Modification from "./Modification.jsx";
 import {InventoryPageContext} from "../../contexts/InventoryPageContext.jsx";
 
-
+/**
+ * Fonction responsable de la gestion d'affichage des section Articles du menu usager
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function Inventory(){
 
     const [currentPage, setCurrentPage] = useState('Articles');

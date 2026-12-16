@@ -19,17 +19,4 @@ public class UsersDTOConverter {
         );
     }
 
-    public static Users convertToUsers(UsersDTO usersDTO){
-        return new Users(
-                usersDTO.getUuid(),
-                usersDTO.getNom(),
-                usersDTO.getPrenom(),
-                usersDTO.getEmail(),
-                usersDTO.getPassword(),
-                usersDTO.getRole(),
-                usersDTO.isProposer(),
-                usersDTO.isContreProposer(),
-                usersDTO.isAccepte()
-        );
-    }
 }

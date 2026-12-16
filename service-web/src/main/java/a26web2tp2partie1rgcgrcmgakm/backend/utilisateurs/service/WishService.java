@@ -20,15 +20,12 @@ import java.util.List;
 @Service
 public class WishService {
 
-    private final Logger logger =
-            LoggerFactory.getLogger(WishService.class);
+    private final Logger logger = LoggerFactory.getLogger(WishService.class);
 
     private final WishRepository wishRepository;
     private final WishValidator wishValidator;
 
-    public WishService(
-            WishRepository wishRepository,
-            WishValidator wishValidator) {
+    public WishService(WishRepository wishRepository, WishValidator wishValidator) {
 
         this.wishRepository = wishRepository;
         this.wishValidator = wishValidator;
@@ -39,8 +36,7 @@ public class WishService {
 
         String errors = wishValidator.validateWish(dto);
 
-        if (!errors.isEmpty()) {
-            throw new BadRequestException(errors);
+        if (!errors.isEmpty()) {throw new BadRequestException(errors);
         }
 
         Wish wish = WishDTOConverter.convertToWish(dto);
@@ -55,16 +51,12 @@ public class WishService {
     @Transactional
     public String removeWishFromUser(String uuid) {
 
-        if (uuid == null || uuid.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de la wish est obligatoire");
+        if (uuid == null || uuid.isBlank()) {throw new BadRequestException("L'identifiant de la wish est obligatoire");
         }
 
         Wish wish = wishRepository.findWishByUuid(uuid);
 
-        if (wish == null) {
-            throw new ResourceNotFoundException(
-                    "Wish introuvable : " + uuid);
+        if (wish == null) {throw new ResourceNotFoundException("Wish introuvable : " + uuid);
         }
 
         wishRepository.delete(wish);
@@ -77,21 +69,17 @@ public class WishService {
     @Transactional(readOnly = true)
     public List<WishDTO> getAllWishes(String uuidUtilisateurConnecte) {
 
-        if (uuidUtilisateurConnecte == null ||
-                uuidUtilisateurConnecte.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de l'utilisateur est obligatoire");
+        if (uuidUtilisateurConnecte == null || uuidUtilisateurConnecte.isBlank()) {
+            throw new BadRequestException("L'identifiant de l'utilisateur est obligatoire");
         }
 
         List<Wish> allWishes =
-                wishRepository.findByProprietaireNot(
-                        uuidUtilisateurConnecte);
+                wishRepository.findByProprietaireNot(uuidUtilisateurConnecte);
 
         List<WishDTO> allWishesDTO = new ArrayList<>();
 
         for (Wish wish : allWishes) {
-            allWishesDTO.add(
-                    WishDTOConverter.converterToDTO(wish));
+            allWishesDTO.add(WishDTOConverter.converterToDTO(wish));
         }
 
         logger.info("Wishes des autres utilisateurs récupérées");
@@ -103,21 +91,16 @@ public class WishService {
     public List<WishDTO> getAllWishesFromUser(
             String uuidUtilisateurConnecte) {
 
-        if (uuidUtilisateurConnecte == null ||
-                uuidUtilisateurConnecte.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de l'utilisateur est obligatoire");
+        if (uuidUtilisateurConnecte == null || uuidUtilisateurConnecte.isBlank()) {
+            throw new BadRequestException("L'identifiant de l'utilisateur est obligatoire");
         }
 
-        List<Wish> allWishes =
-                wishRepository.findByProprietaire(
-                        uuidUtilisateurConnecte);
+        List<Wish> allWishes = wishRepository.findByProprietaire(uuidUtilisateurConnecte);
 
         List<WishDTO> allWishesDTO = new ArrayList<>();
 
         for (Wish wish : allWishes) {
-            allWishesDTO.add(
-                    WishDTOConverter.converterToDTO(wish));
+            allWishesDTO.add(WishDTOConverter.converterToDTO(wish));
         }
 
         logger.info("Wishes de "+uuidUtilisateurConnecte+" récupérées");
@@ -130,28 +113,21 @@ public class WishService {
             String uuidUtilisateurConnecte,
             String keyword) {
 
-        if (uuidUtilisateurConnecte == null ||
-                uuidUtilisateurConnecte.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de l'utilisateur est obligatoire");
+        if (uuidUtilisateurConnecte == null || uuidUtilisateurConnecte.isBlank()) {
+            throw new BadRequestException("L'identifiant de l'utilisateur est obligatoire");
         }
 
         if (keyword == null || keyword.isBlank()) {
-            throw new BadRequestException(
-                    "Le mot-clé de recherche est obligatoire");
+            throw new BadRequestException("Le mot-clé de recherche est obligatoire");
         }
 
         List<Wish> allWishes =
-                wishRepository.findByTitreContainingIgnoreCaseAndProprietaireNot(
-                        keyword,
-                        uuidUtilisateurConnecte
-                );
+                wishRepository.findByTitreContainingIgnoreCaseAndProprietaireNot(keyword, uuidUtilisateurConnecte);
 
         List<WishDTO> allWishesDTO = new ArrayList<>();
 
         for (Wish wish : allWishes) {
-            allWishesDTO.add(
-                    WishDTOConverter.converterToDTO(wish));
+            allWishesDTO.add(WishDTOConverter.converterToDTO(wish));
         }
 
         logger.info("Recherche de wishes effectuée : "+ keyword);

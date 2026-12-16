@@ -20,6 +20,7 @@ function App() {
     const  [isFetching, setIsFetching] = useState(false)
     let user = useRef(null)
 
+    // Cherche les utilisateurs
     useEffect(() =>{
         async function fetchData(){
             setIsFetching(true)
@@ -35,6 +36,7 @@ function App() {
         fetchData()
     },[updateUsers])
 
+    //Gestion de Session principale  (Connexion, Usager et admin)
     const gestionPages = (connection) => {
 
             if (connection){
@@ -53,7 +55,7 @@ function App() {
             }else{
 
                 return <LogIn/>
-                // return <LoginEssaiAdmin />
+
             }
 
 

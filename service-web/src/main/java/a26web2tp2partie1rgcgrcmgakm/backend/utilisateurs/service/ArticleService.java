@@ -21,15 +21,12 @@ import java.util.Objects;
 @Service
 public class ArticleService {
 
-    private final Logger logger =
-            LoggerFactory.getLogger(ArticleService.class);
+    private final Logger logger = LoggerFactory.getLogger(ArticleService.class);
 
     private final ArticleRepository articleRepository;
     private final ArticleValidator articleValidator;
 
-    public ArticleService(
-            ArticleRepository articleRepository,
-            ArticleValidator articleValidator) {
+    public ArticleService(ArticleRepository articleRepository, ArticleValidator articleValidator) {
 
         this.articleRepository = articleRepository;
         this.articleValidator = articleValidator;
@@ -40,9 +37,7 @@ public class ArticleService {
 
         String errors = articleValidator.validateArticle(dto);
 
-        if (!errors.isEmpty()) {
-            throw new BadRequestException(errors);
-        }
+        if (!errors.isEmpty()) {throw new BadRequestException(errors);}
 
         Article article = ArticleDTOConverter.convertToArticle(dto);
 
@@ -57,27 +52,24 @@ public class ArticleService {
     public String modifyArticleFromUser(ArticleDTO dto) {
 
         if (dto == null) {
-            throw new BadRequestException(
-                    "Les données de l'article sont obligatoires");
+            throw new BadRequestException("Les données de l'article sont obligatoires");
         }
 
         if (dto.getUuid() == null || dto.getUuid().isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de l'article est obligatoire");
+            throw new BadRequestException("L'identifiant de l'article est obligatoire");
         }
 
+        // Valide tous les champs en meme temps
         String errors = articleValidator.validateArticle(dto);
 
         if (!errors.isEmpty()) {
             throw new BadRequestException(errors);
         }
 
-        Article article =
-                articleRepository.findArticleByUuid(dto.getUuid());
+        Article article = articleRepository.findArticleByUuid(dto.getUuid());
 
         if (article == null) {
-            throw new ResourceNotFoundException(
-                    "Article introuvable : " + dto.getUuid());
+            throw new ResourceNotFoundException("Article introuvable : " + dto.getUuid());
         }
 
         if (!Objects.equals(article.getTitre(), dto.getTitre())) {
@@ -111,15 +103,13 @@ public class ArticleService {
     public String removeArticleFromUser(String uuid) {
 
         if (uuid == null || uuid.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant de l'article est obligatoire");
+            throw new BadRequestException("L'identifiant de l'article est obligatoire");
         }
 
         Article article = articleRepository.findArticleByUuid(uuid);
 
         if (article == null) {
-            throw new ResourceNotFoundException(
-                    "Article introuvable : " + uuid);
+            throw new ResourceNotFoundException("Article introuvable : " + uuid);
         }
 
         articleRepository.delete(article);
@@ -133,8 +123,7 @@ public class ArticleService {
     public String removeAllArticlesFromUser(String uuid) {
 
         if (uuid == null || uuid.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant du propriétaire est obligatoire");
+            throw new BadRequestException("L'identifiant du propriétaire est obligatoire");
         }
 
         articleRepository.deleteArticlesByProprietaire(uuid);
@@ -148,18 +137,15 @@ public class ArticleService {
     public List<ArticleDTO> getAllArticlesFromUser(String uuid) {
 
         if (uuid == null || uuid.isBlank()) {
-            throw new BadRequestException(
-                    "L'identifiant du propriétaire est obligatoire");
+            throw new BadRequestException("L'identifiant du propriétaire est obligatoire");
         }
 
-        List<Article> articles =
-                articleRepository.findAllByProprietaire(uuid);
+        List<Article> articles = articleRepository.findAllByProprietaire(uuid);
 
         List<ArticleDTO> articlesDTO = new ArrayList<>();
 
         for (Article article : articles) {
-            articlesDTO.add(
-                    ArticleDTOConverter.converterToDTO(article));
+            articlesDTO.add(ArticleDTOConverter.converterToDTO(article));
         }
 
         logger.info("Tous les articles de "+uuid+" envoyés au controller");

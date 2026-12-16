@@ -1,7 +1,13 @@
 import {v4 as uuidv4} from "uuid";
 
+
 const URL_BASE = "/utilisateurs";
 
+/**
+ * Fonction qui permet de trouver tout les articles d'un usager
+ * @param uuid
+ * @returns {Promise<any>}
+ */
 export async function findAllArticlesFromUser(uuid){
     const response = await fetch(`${URL_BASE}/allArticles/${uuid}`);
 
@@ -13,6 +19,11 @@ export async function findAllArticlesFromUser(uuid){
     return body;
 }
 
+/**
+ * Fonction qui permet d'ajouter un article a l'usager
+ * @param article
+ * @returns {Promise<any>}
+ */
 export async function addArticleToUser(article){
 
     const dto = {
@@ -36,6 +47,12 @@ export async function addArticleToUser(article){
         return await response.json();
 }
 
+/**
+ * Fonction qui permet de mordifier un article selon l'usager
+ * @param article
+ * @param uuid
+ * @returns {Promise<any>}
+ */
 export async function modifyArticleFromUser(article,uuid){
 
     const dto = {
@@ -62,6 +79,12 @@ export async function modifyArticleFromUser(article,uuid){
 
 
 }
+
+/**
+ * Fonction qui efface un Article
+ * @param uuid
+ * @returns {Promise<Response>}
+ */
 export async function removeArticleFromUser(uuid){
 
     const response = await fetch(`${URL_BASE}/deleteArticle/${uuid}`,

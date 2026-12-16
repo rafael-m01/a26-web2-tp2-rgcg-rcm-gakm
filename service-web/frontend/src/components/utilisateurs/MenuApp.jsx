@@ -27,6 +27,12 @@ const pages = ['Inventaire', 'Propositions'];
 const settings = ['Logout'];
 const options = ['Ma Wish List', 'Chercher des Wishes']
 
+
+/**
+ * Fonction responsable pour la gestion du Menubar
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function MenuApp() {
     const [anchorElNav, setAnchorElNav] = React.useState(null);
     const [anchorElUser, setAnchorElUser] = React.useState(null);
@@ -291,6 +297,7 @@ function MenuApp() {
             <WishOtherUserContext value={wishOtherUser}>
                 {renderActivePage()}
             </WishOtherUserContext>
+
 
 
         </>

@@ -29,8 +29,6 @@ public class WishController {
         return wishService.addWishToUser(dto);
     }
 
-
-
     @DeleteMapping("/deleteWish/{uuid}")
     public String removeWishFromUser(@PathVariable String uuid){
 

@@ -13,14 +13,4 @@ public class ActivityDTOConverter {
                 activity.getDetails()
         );
     }
-
-    public static Activity convertToActivity(ActivityDTO activityDTO){
-        return new Activity(
-                activityDTO.getUuid(),
-                activityDTO.getUtilisateurUuid(),
-                activityDTO.getType(),
-                activityDTO.getHorodate(),
-                activityDTO.getDetails()
-        );
-    }
 }

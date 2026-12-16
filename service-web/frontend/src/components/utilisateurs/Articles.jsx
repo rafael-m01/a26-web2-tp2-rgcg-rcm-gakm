@@ -9,6 +9,11 @@ import { useContext, useEffect, useState } from "react";
 import { InventoryPageContext } from "../../contexts/InventoryPageContext.jsx";
 import {findAllArticlesFromUser, removeArticleFromUser} from "../../utils/gestionArticles.js";
 
+/**
+ * Fait la gestion de l'affichage des articles
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function Articles() {
 
     const currentPage = useContext(InventoryPageContext);

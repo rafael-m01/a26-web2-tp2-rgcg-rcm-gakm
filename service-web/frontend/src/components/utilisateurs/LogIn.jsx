@@ -9,6 +9,11 @@ import { LogStateContext } from "../../contexts/LogStateContext.jsx";
 import { setUserConnected, findUser } from "../../utils/connection.js";
 import { UserRefConnectionContext } from "../../contexts/UserRefConnectionContext.jsx";
 
+/**
+ * Composant responsable pour la connexion de L'usager
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function LogIn() {
 
     const connection = useContext(LogStateContext);

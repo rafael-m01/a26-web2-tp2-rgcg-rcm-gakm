@@ -92,13 +92,6 @@ export const emailValide = (email)=>{
 export function obtenirUtilisateur(users, uuidUser){
     return users.find(u => u.uuid === uuidUser) || null
 }
-
-export function verifierDroit(utilisateur, droit){
-    if (!utilisateur) return false
-    if (utilisateur.role === "admin") return false
-    return utilisateur[droit] === true;
-}
-
 export function rechercherActivite(activites,{ type, utilisateur, date } = {}, getNom){
 
     return activites.filter((activite) =>
@@ -107,11 +100,6 @@ export function rechercherActivite(activites,{ type, utilisateur, date } = {}, g
         && (!date || activite.horodate?.slice(0, 10) === date)
     )
 }
-
-export function chargerActivitesRecentes(activites) {
-    return activites.slice(0, 3)
-}
-
 export function validationAvantCreation(email, users){
     const isExists = users.some(u =>u.email.trim().toLowerCase() === email.trim().toLowerCase())
     if (isExists){
@@ -177,17 +165,4 @@ export function calculerStatistiques(users, activities){
         new Date(nbA.horodate).toLocaleDateString('fr-CA') === todayDate).length
 
     return {findUsers, findAdmins, nbActivitesAujourdhui}
-}
-
-export async function enregistrerActivite(uuidUser, type, details = ""){
-
-    const response = await fetch(`${url}/api/activites/post?uuidUtilisateur=${uuidUser}&type=${type}&details=${details}`, {
-        method: "POST"
-    })
-
-    if (!response.ok) {
-        const raison = await response.json()
-        throw new Error(`Erreur : ${raison}`)
-    }
-    return await response.json()
 }

@@ -6,17 +6,15 @@ import Paper from "@mui/material/Paper";
 import { Grid, Stack } from "@mui/material";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
-
-import {
-    addWishToUser,
-    getWishesFromUser,
-    removeWishFromUser
-} from "../../utils/gestionWishList.js";
-
+import {addWishToUser, getWishesFromUser, removeWishFromUser} from "../../utils/gestionWishList.js";
 import { getUserConnected } from "../../utils/connection.js";
-
 import Wish from "./Wish.jsx";
 
+/**
+ * List de wishes de l'utilisateur
+ * @returns {JSX.Element}
+ * @constructor
+ */
 function WishListUser() {
 
     const user = getUserConnected();
